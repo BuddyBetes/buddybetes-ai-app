@@ -13,4 +13,8 @@ export interface AuthContextProps {
   setHasCompletedOnboarding: (value: boolean) => void;
   isPasswordRecovery: boolean;
   isSignupInProgress: boolean;
+  /** Signed in anonymously (iOS guest mode, see lib/guestMode) */
+  isGuest: boolean;
+  /** Starts an anonymous guest session; throws if Supabase refuses */
+  startGuestSession: () => Promise<void>;
 }

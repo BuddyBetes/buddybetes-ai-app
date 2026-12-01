@@ -75,6 +75,17 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
 
+    # ios-branch is the iOS release branch (guest mode, no sign-in screen).
+    # Every push to it builds and uploads to TestFlight.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: ios-branch
+          include: true
+          source: true
+      cancel_previous_builds: true
+
     integrations:
       # Name of the App Store Connect API key as saved in
       # Codemagic → Teams → Integrations → Developer Portal.

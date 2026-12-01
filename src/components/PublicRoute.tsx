@@ -8,7 +8,7 @@ interface PublicRouteProps {
 }
 
 const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
-  const { isAuthenticated, loading, isSignupInProgress } = useAuth();
+  const { isAuthenticated, loading, isSignupInProgress, isGuest } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -16,7 +16,8 @@ const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
   }
 
   // Don't redirect if signup is in progress - prevents flash during signup process
-  if (isAuthenticated && !isSignupInProgress) {
+  // Guests may open sign-in to switch to an existing account
+  if (isAuthenticated && !isGuest && !isSignupInProgress) {
     return <Navigate to="/dashboard" state={{ from: location }} replace />;
   }
 

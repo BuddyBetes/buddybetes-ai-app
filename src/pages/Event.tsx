@@ -26,7 +26,7 @@ const FACEBOOK_WEBINAR_URL = 'https://www.facebook.com/buddybetes';
 
 const Event = () => {
   const { eventId } = useParams<{ eventId: string }>();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const navigate = useNavigate();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,6 +82,12 @@ const Event = () => {
 
   const handleQuickRegister = async () => {
     if (!user || !event) return;
+    // Registration and the QR code are sent by email, which guests don't have yet
+    if (isGuest) {
+      toast.info('Create an account to register for events.');
+      navigate('/account/create');
+      return;
+    }
 
     setRegistering(true);
     try {

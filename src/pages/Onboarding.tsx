@@ -17,7 +17,7 @@ const steps = [
 ];
 
 const Onboarding = () => {
-  const { user, isAuthenticated, hasCompletedOnboarding, setHasCompletedOnboarding } = useAuth();
+  const { user, isAuthenticated, isGuest, hasCompletedOnboarding, setHasCompletedOnboarding } = useAuth();
   const { setGlucoseUnit } = useGlucoseUnit();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -50,8 +50,8 @@ const Onboarding = () => {
     glucoseUnit: 'mg/dL' as GlucoseUnit,
   });
 
-  // If not authenticated or email not confirmed, redirect to sign in
-  if (!isAuthenticated || !user?.email_confirmed_at) {
+  // If not authenticated or email not confirmed, redirect to sign in (guests have no email)
+  if (!isAuthenticated || (!isGuest && !user?.email_confirmed_at)) {
     return <Navigate to="/signin" replace />;
   }
 

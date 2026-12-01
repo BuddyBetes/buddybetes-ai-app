@@ -21,6 +21,8 @@ import Settings from '@/pages/settings/Settings';
 import Privacy from '@/pages/settings/Privacy';
 import Terms from '@/pages/Terms';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import CreateAccount from '@/pages/CreateAccount';
+import EmailVerified from '@/pages/auth/EmailVerified';
 import Subscription from '@/pages/Subscription';
 import PaymentSuccess from '@/pages/PaymentSuccess';
 import DeleteAccountInfo from '@/pages/DeleteAccountInfo';
@@ -76,6 +78,7 @@ const AppRoutes: React.FC = () => {
       />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/email-verified" element={<EmailVerified />} />
       
       {/* Admin Routes */}
       <Route path="/admin" element={<AdminAuth />} />
@@ -131,6 +134,10 @@ const AppRoutes: React.FC = () => {
       <Route
         path="/settings"
         element={renderProtectedRoute(<Settings />)}
+      />
+      <Route
+        path="/account/create"
+        element={renderProtectedRoute(<CreateAccount />)}
       />
       <Route
         path="/settings/privacy"

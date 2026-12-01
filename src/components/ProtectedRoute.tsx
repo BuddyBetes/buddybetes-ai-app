@@ -12,7 +12,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   skipOnboardingCheck = false,
 }) => {
-  const { isAuthenticated, loading, hasCompletedOnboarding, user, isSignupInProgress } = useAuth();
+  const { isAuthenticated, loading, hasCompletedOnboarding, user, isSignupInProgress, isGuest } = useAuth();
 
   // Show loading while checking authentication or during signup process
   if (loading || isSignupInProgress) {
@@ -25,7 +25,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   // For onboarding route, verify email is confirmed
-  if (skipOnboardingCheck && user) {
+  // (guests have no email to confirm)
+  if (skipOnboardingCheck && user && !isGuest) {
     // Check if email is confirmed
     const emailConfirmed = user.email_confirmed_at || user.confirmed_at;
     

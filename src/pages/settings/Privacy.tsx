@@ -26,7 +26,7 @@ import { usesAppStoreBilling } from '@/lib/purchases';
 
 const Privacy = () => {
   const navigate = useNavigate();
-  const { signOut, user } = useAuth();
+  const { signOut, user, isGuest } = useAuth();
   const { toast } = useToast();
   const [isDeleting, setIsDeleting] = useState(false);
   const [aiConsent, setAiConsentState] = useState(() => hasAIConsent(user));
@@ -146,11 +146,18 @@ const Privacy = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <Lock size={20} className="text-blue-500" />
-                  <span>Change Password</span>
+                  <span>{isGuest ? 'Create an account' : 'Change Password'}</span>
                 </div>
-                <Button variant="outline" size="sm" onClick={handleChangePassword} disabled={sendingReset}>
-                  {sendingReset ? 'Sending...' : 'Update'}
-                </Button>
+                {/* Guests have no email or password yet */}
+                {isGuest ? (
+                  <Button variant="outline" size="sm" onClick={() => navigate('/account/create')}>
+                    Create
+                  </Button>
+                ) : (
+                  <Button variant="outline" size="sm" onClick={handleChangePassword} disabled={sendingReset}>
+                    {sendingReset ? 'Sending...' : 'Update'}
+                  </Button>
+                )}
               </div>
             </div>
           </div>
