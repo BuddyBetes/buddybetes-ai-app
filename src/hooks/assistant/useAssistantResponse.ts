@@ -1,5 +1,5 @@
 
-import { supabase } from "@/integrations/supabase/client";
+import { invokeAIFunction } from '@/lib/aiConsent';
 import { useLogContext } from '@/context/LogContext';
 import { Message, NutritionalInfo } from '@/types';
 import { detectFoodQuery } from '@/utils/foodDetection';
@@ -44,7 +44,7 @@ export const useAssistantResponse = () => {
       console.log("Show stats:", showStats);
       console.log("Analyze trends:", analyzeTrends);
       
-      const { data, error } = await supabase.functions.invoke('glucose-assistant', {
+      const { data, error } = await invokeAIFunction('glucose-assistant', {
         body: { 
           message: message,
           glucoseHistory: recentLogs,

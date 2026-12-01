@@ -12,10 +12,13 @@ import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { usesAppStoreBilling } from '@/lib/purchases';
 
 const Profile = () => {
   const { signOut } = useAuth();
   const { subscription, hasActiveSubscription } = useSubscription();
+  // A GCash/BPI receipt awaiting review should not block buying through the App Store
+  const showPendingBadge = subscription?.status === 'pending' && !usesAppStoreBilling();
   const navigate = useNavigate();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -52,7 +55,7 @@ const Profile = () => {
                   </p>
                 </div>
               </div>
-              {subscription?.status === 'pending' ? (
+              {showPendingBadge ? (
                 <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
                   Pending
                 </Badge>

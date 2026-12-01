@@ -5,6 +5,7 @@ import Layout from '../components/Layout';
 import { useLogContext } from '../context/LogContext';
 import AppHeader from '@/components/AppHeader';
 import { useGlucoseInsights } from '@/hooks/useGlucoseInsights';
+import { useSubscription } from '@/context/SubscriptionContext';
 import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
 import { convertGlucoseValue } from '@/utils/glucoseUtils';
 import DashboardStats from '@/components/dashboard/DashboardStats';
@@ -22,7 +23,11 @@ const Dashboard = () => {
   const dataCount = timeRange === '6m' ? 180 : timeRange === '3m' ? 90 : 30;
   const glucoseLogs = getGlucoseLogsOnly(dataCount);
   
-  const { insights, stats, isLoading, refreshInsights } = useGlucoseInsights(timeRange);
+  const { hasFeatureAccess, isLoading: subscriptionLoading } = useSubscription();
+  const canSeeInsights = !subscriptionLoading && hasFeatureAccess('ai_insights');
+  const { insights, stats, isLoading, refreshInsights, consentRequired } = useGlucoseInsights(timeRange, {
+    enabled: canSeeInsights,
+  });
   const navigate = useNavigate();
 
   const lastReading = glucoseLogs[0]?.glucoseLevel || 0;
@@ -72,6 +77,7 @@ const Dashboard = () => {
             allInsights={insights}
             isLoading={isLoading}
             refreshInsights={refreshInsights}
+            consentRequired={consentRequired}
           />
         </PaywallWrapper>
       </div>

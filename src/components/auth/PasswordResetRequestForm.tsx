@@ -1,4 +1,5 @@
 
+import { webAppUrl } from '@/lib/webUrl';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -50,7 +51,7 @@ const PasswordResetRequestForm = () => {
       const { error } = await supabase.functions.invoke('send-password-reset', {
         body: {
           email: values.email,
-          resetUrl: `${window.location.origin}/reset-password`,
+          resetUrl: webAppUrl('/reset-password'),
         }
       });
 

@@ -142,7 +142,7 @@ const AppStorePaywall: React.FC<AppStorePaywallProps> = ({ features }) => {
             <a href={APPLE_EULA_URL} target="_blank" rel="noreferrer" className="underline">
               Terms of Use (EULA)
             </a>
-            <Link to="/terms" className="underline">Terms &amp; Privacy</Link>
+            <Link to="/privacy" className="underline">Privacy Policy</Link>
           </p>
         </div>
       </CardContent>

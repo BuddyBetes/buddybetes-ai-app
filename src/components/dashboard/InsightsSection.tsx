@@ -5,18 +5,34 @@ import { AlertCircle, RefreshCw, Brain } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import InsightCard from '@/components/insights/InsightCard';
+import { useToast } from '@/hooks/use-toast';
+import { setAIConsent } from '@/lib/aiConsent';
 
 interface InsightsSectionProps {
   allInsights: string[];
   isLoading: boolean;
   refreshInsights: () => void;
+  consentRequired?: boolean;
 }
 
 const InsightsSection: React.FC<InsightsSectionProps> = ({
   allInsights,
   isLoading,
-  refreshInsights
+  refreshInsights,
+  consentRequired = false,
 }) => {
+  const { toast } = useToast();
+
+  const handleEnableAI = async () => {
+    try {
+      await setAIConsent(true);
+      refreshInsights();
+    } catch (error) {
+      console.error('Failed to save AI consent:', error);
+      toast({ title: 'Could not turn on AI insights', description: 'Please try again.', variant: 'destructive' });
+    }
+  };
+
   // Don't render the section if there are no insights and not loading
   if (!isLoading && allInsights.length === 0) {
     return (
@@ -40,9 +56,21 @@ const InsightsSection: React.FC<InsightsSectionProps> = ({
         
         <div className="text-center py-8">
           <Brain className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">
-            Start logging your glucose readings to receive AI-powered insights
-          </p>
+          {consentRequired ? (
+            <>
+              <p className="text-gray-500 text-sm mb-4">
+                AI insights are off. Turning them on shares your glucose, meal and exercise logs with
+                Google Gemini to generate your insights.
+              </p>
+              <Button size="sm" onClick={handleEnableAI} className="bg-purple-600 hover:bg-purple-700">
+                Turn on AI insights
+              </Button>
+            </>
+          ) : (
+            <p className="text-gray-500 text-sm">
+              Start logging your glucose readings to receive AI-powered insights
+            </p>
+          )}
         </div>
       </motion.div>
     );

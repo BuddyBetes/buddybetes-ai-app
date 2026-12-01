@@ -1,6 +1,6 @@
 
+import { invokeAIFunction } from '@/lib/aiConsent';
 import React, { useRef, useEffect } from 'react';
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from '@/hooks/use-toast';
 
 interface AudioPlayerProps {
@@ -50,7 +50,7 @@ const AudioPlayer = ({ onPlaybackStateChange }: AudioPlayerProps) => {
     try {
       console.log("Converting AI response to speech:", text.substring(0, 50) + "...");
       
-      const { data, error } = await supabase.functions.invoke('text-to-speech', {
+      const { data, error } = await invokeAIFunction('text-to-speech', {
         body: { text: text }
       });
       

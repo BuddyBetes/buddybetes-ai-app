@@ -19,13 +19,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R4Q52S5TDT"></script>
+    <!-- Web only. The native apps skip it so they carry no third-party analytics,
+         which keeps the App Store privacy manifest and App Privacy answers accurate. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-R4Q52S5TDT');
+      var isNativeApp = location.protocol === 'capacitor:' ||
+        !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (!isNativeApp) {
+        var gtagScript = document.createElement('script');
+        gtagScript.async = true;
+        gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4Q52S5TDT';
+        document.head.appendChild(gtagScript);
+        gtag('js', new Date());
+        gtag('config', 'G-R4Q52S5TDT');
+      }
     </script>
     <meta charset="UTF-8" />
     <title>BuddyBetes</title>

@@ -18,17 +18,38 @@ export const usesAppStoreBilling = () => Capacitor.getPlatform() === 'ios';
 
 let configured: Promise<void> | null = null;
 
-const ensureConfigured = (): Promise<void> => {
+// Configuring with the user id up front avoids creating an anonymous
+// RevenueCat customer that a purchase could be credited to.
+const ensureConfigured = (appUserID?: string | null): Promise<void> => {
   if (!IOS_API_KEY) {
     return Promise.reject(new Error('VITE_REVENUECAT_IOS_KEY is not set'));
   }
   if (!configured) {
-    configured = Purchases.configure({ apiKey: IOS_API_KEY }).catch((error) => {
+    configured = Purchases.configure({ apiKey: IOS_API_KEY, appUserID: appUserID ?? null }).catch((error) => {
       configured = null;
       throw error;
     });
   }
   return configured;
+};
+
+// Identity changes run one at a time so a sign-out cannot race a sign-in
+let identityQueue: Promise<void> = Promise.resolve();
+
+const setIdentity = (userId: string | null): Promise<void> => {
+  const run = async () => {
+    await ensureConfigured(userId);
+    const { appUserID } = await Purchases.getAppUserID();
+    if (userId) {
+      if (appUserID !== userId) await Purchases.logIn({ appUserID: userId });
+    } else {
+      const { isAnonymous } = await Purchases.isAnonymous();
+      if (!isAnonymous) await Purchases.logOut();
+    }
+  };
+  const next = identityQueue.then(run, run);
+  identityQueue = next.catch(() => undefined);
+  return next;
 };
 
 /**
@@ -38,20 +59,26 @@ const ensureConfigured = (): Promise<void> => {
 export const identifyPurchaser = async (userId: string | null) => {
   if (!usesAppStoreBilling()) return;
   try {
-    await ensureConfigured();
-    if (userId) {
-      await Purchases.logIn({ appUserID: userId });
-    } else {
-      const { isAnonymous } = await Purchases.isAnonymous();
-      if (!isAnonymous) await Purchases.logOut();
-    }
+    await setIdentity(userId);
   } catch (error) {
     console.error('RevenueCat identify failed:', error);
   }
 };
 
+/**
+ * Makes sure RevenueCat is logged in as the signed-in Supabase user before
+ * any purchase or restore, so the transaction is credited to their account.
+ */
+const ensureSignedInPurchaser = async () => {
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  if (!userId) throw new Error('Sign in to manage your subscription');
+  await setIdentity(userId);
+};
+
 export const getPremiumPackage = async (): Promise<PurchasesPackage | null> => {
   await ensureConfigured();
+  await identityQueue;
   const offerings = await Purchases.getOfferings();
   const current = offerings.current;
   return current?.monthly ?? current?.availablePackages[0] ?? null;
@@ -74,7 +101,7 @@ const syncWithBackend = async () => {
 
 /** Returns false if the user cancelled the App Store sheet. */
 export const purchasePremium = async (pkg: PurchasesPackage): Promise<boolean> => {
-  await ensureConfigured();
+  await ensureSignedInPurchaser();
   try {
     await Purchases.purchasePackage({ aPackage: pkg });
   } catch (error) {
@@ -87,7 +114,7 @@ export const purchasePremium = async (pkg: PurchasesPackage): Promise<boolean> =
 
 /** Returns whether the restored purchases include an active premium entitlement. */
 export const restorePremium = async (): Promise<boolean> => {
-  await ensureConfigured();
+  await ensureSignedInPurchaser();
   const { customerInfo } = await Purchases.restorePurchases();
   await syncWithBackend();
   return Boolean(customerInfo.entitlements.active[PREMIUM_ENTITLEMENT]);

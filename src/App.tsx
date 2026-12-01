@@ -11,6 +11,7 @@ import AppRoutes from "@/components/AppRoutes";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import NativeBackButton from "@/components/NativeBackButton";
 import PurchasesIdentity from "@/components/PurchasesIdentity";
+import AIConsentPrompt from "@/components/AIConsentPrompt";
 import { installAudioUnlockListener } from "@/utils/audioUnlock";
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ const App = () => {
                 <AnalyticsTracker>
                   <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
                     <AppRoutes />
+                    <AIConsentPrompt />
                     <Toaster />
                     <Sonner />
                   </div>

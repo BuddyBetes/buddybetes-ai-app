@@ -1,5 +1,5 @@
+import { invokeAIFunction } from '@/lib/aiConsent';
 import { useState, useCallback } from 'react';
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from '@/hooks/use-toast';
 import { browserTextToSpeech } from '@/services/browserSpeechServices';
 import {
@@ -30,7 +30,7 @@ export const useSpeechSynthesis = () => {
     const truncatedText = text.substring(0, 1000);
 
     try {
-      const { data, error } = await supabase.functions.invoke('text-to-speech', {
+      const { data, error } = await invokeAIFunction('text-to-speech', {
         body: {
           text: truncatedText,
           voice: 'nova',

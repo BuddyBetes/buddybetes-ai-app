@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { webAppUrl } from '@/lib/webUrl';
 import { User } from '@supabase/supabase-js';
 
 export function useAuthOperations() {
@@ -17,7 +18,7 @@ export function useAuthOperations() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/email-confirmed`,
+          emailRedirectTo: webAppUrl('/email-confirmed'),
           data: {
             signup_timestamp: new Date().toISOString(),
           }
@@ -37,7 +38,7 @@ export function useAuthOperations() {
       
       // Manually invoke custom email confirmation function
       if (data.user) {
-        const confirmationUrl = `${window.location.origin}/confirm?token=${data.user.id}`;
+        const confirmationUrl = webAppUrl(`/confirm?token=${data.user.id}`);
         
         try {
           const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {

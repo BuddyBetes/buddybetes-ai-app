@@ -1,6 +1,6 @@
 
+import { invokeAIFunction } from '@/lib/aiConsent';
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { FoodItem } from '@/components/food/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -33,7 +33,7 @@ export function useImageAnalysis() {
       
       // Call the Supabase edge function
       console.log(`[${requestId}] Calling analyze-food-image function...`);
-      const response = await supabase.functions.invoke('analyze-food-image', {
+      const response = await invokeAIFunction('analyze-food-image', {
         body: { image: base64Image }
       });
 

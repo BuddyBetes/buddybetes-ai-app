@@ -62,6 +62,7 @@ export async function syncRevenueCatSubscriber(
 ): Promise<{ active: boolean }> {
   const state = await fetchPremiumState(userId);
 
+  // The app reads the newest row as the user's current subscription
   const { data: existing, error: existingError } = await supabase
     .from("user_subscriptions")
     .select("id, status, payment_method, expires_at")
@@ -74,13 +75,13 @@ export async function syncRevenueCatSubscriber(
   const now = new Date().toISOString();
 
   if (!state.active) {
-    if (existing?.payment_method === "app_store" && existing.status === "active") {
-      const { error } = await supabase
-        .from("user_subscriptions")
-        .update({ status: "expired", updated_at: now })
-        .eq("id", existing.id);
-      if (error) throw new Error(`Failed to expire subscription: ${error.message}`);
-    }
+    const { error } = await supabase
+      .from("user_subscriptions")
+      .update({ status: "expired", updated_at: now })
+      .eq("user_id", userId)
+      .eq("payment_method", "app_store")
+      .eq("status", "active");
+    if (error) throw new Error(`Failed to expire subscription: ${error.message}`);
     return { active: false };
   }
 
@@ -112,7 +113,10 @@ export async function syncRevenueCatSubscriber(
     updated_at: now,
   };
 
-  const { error } = existing
+  // Only App Store rows are updated in place. Stripe, GCash, BPI and discount
+  // rows are payment records (and may be receipts awaiting admin review), so
+  // an App Store purchase gets its own row instead of overwriting them.
+  const { error } = existing?.payment_method === "app_store"
     ? await supabase.from("user_subscriptions").update(row).eq("id", existing.id)
     : await supabase.from("user_subscriptions").insert(row);
   if (error) throw new Error(`Failed to save subscription: ${error.message}`);
