@@ -124,7 +124,7 @@ const handler = async (req: Request): Promise<Response> => {
           recipient_email: email,
           subject: `Event Registration Confirmed - ${eventTitle}`,
           status: 'sent',
-          resend_message_id: emailResponse.id,
+          resend_message_id: (emailResponse as any).data?.id ?? (emailResponse as any).id ?? null,
           metadata: { event_title: eventTitle, event_date: eventDate }
         });
       } catch (logError) {

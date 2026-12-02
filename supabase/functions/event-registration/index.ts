@@ -139,6 +139,7 @@ serve(async (req) => {
             eventTitle: eventData.title,
             qrCode,
             eventDate: eventData.event_date,
+            userId: newUserId,
           }
         }
       );
