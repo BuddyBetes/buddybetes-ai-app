@@ -88,19 +88,20 @@ workflows:
 
     integrations:
       # Name of the App Store Connect API key as saved in
-      # Codemagic → Teams → Integrations → Developer Portal.
-      app_store_connect: BuddyBetes ASC Key
+      # Codemagic → User settings → Integrations → Developer Portal.
+      # Shared with the other apps on the same Apple developer account.
+      app_store_connect: satin_asc
 
     environment:
       <<: *env_versions
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.buddybetes.app
-      # Codemagic → Teams → Global variables, group "revenuecat":
-      #   VITE_REVENUECAT_IOS_KEY = public iOS SDK key (appl_...)
-      # Vite inlines it at build time; without it the paywall cannot load.
-      groups:
-        - revenuecat
+      # Payments are on hold. To turn on App Store purchases later, create
+      # group "revenuecat" in Codemagic → this app → Environment variables
+      # with VITE_REVENUECAT_IOS_KEY = public iOS SDK key (appl_...), then:
+      # groups:
+      #   - revenuecat
       vars:
         # Numeric Apple ID of the app in App Store Connect, not the
         # bundle id. Found in the app's URL in App Store Connect.
