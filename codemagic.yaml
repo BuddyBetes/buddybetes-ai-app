@@ -105,7 +105,7 @@ workflows:
       vars:
         # Numeric Apple ID of the app in App Store Connect, not the
         # bundle id. Found in the app's URL in App Store Connect.
-        APP_STORE_APPLE_ID: 0000000000
+        APP_STORE_APPLE_ID: 6842043097
 
     scripts:
       - *install
