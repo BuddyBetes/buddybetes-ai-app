@@ -10,6 +10,8 @@ export interface AuthContextProps {
   signUp: (email: string, password: string) => Promise<{ error: Error | null; user: User | null }>;
   signOut: () => Promise<void>;
   hasCompletedOnboarding: boolean;
+  /** True while the signed-in user's onboarding status is still being fetched */
+  onboardingStatusLoading: boolean;
   setHasCompletedOnboarding: (value: boolean) => void;
   isPasswordRecovery: boolean;
   isSignupInProgress: boolean;

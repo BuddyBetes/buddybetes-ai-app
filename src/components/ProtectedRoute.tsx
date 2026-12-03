@@ -12,7 +12,15 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   skipOnboardingCheck = false,
 }) => {
-  const { isAuthenticated, loading, hasCompletedOnboarding, user, isSignupInProgress, isGuest } = useAuth();
+  const {
+    isAuthenticated,
+    loading,
+    hasCompletedOnboarding,
+    onboardingStatusLoading,
+    user,
+    isSignupInProgress,
+    isGuest,
+  } = useAuth();
 
   // Show loading while checking authentication or during signup process
   if (loading || isSignupInProgress) {
@@ -39,6 +47,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // If this is the onboarding route, we don't need to check completion status
   if (skipOnboardingCheck) {
     return <>{children}</>;
+  }
+
+  // Wait for the real status; redirecting on the initial `false` sent
+  // existing users through the onboarding screen after every sign-in
+  if (onboardingStatusLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   }
 
   // If we need to check onboarding and the user hasn't completed it, redirect to onboarding

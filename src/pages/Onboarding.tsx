@@ -17,7 +17,14 @@ const steps = [
 ];
 
 const Onboarding = () => {
-  const { user, isAuthenticated, isGuest, hasCompletedOnboarding, setHasCompletedOnboarding } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isGuest,
+    hasCompletedOnboarding,
+    onboardingStatusLoading,
+    setHasCompletedOnboarding,
+  } = useAuth();
   const { setGlucoseUnit } = useGlucoseUnit();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -53,6 +60,11 @@ const Onboarding = () => {
   // If not authenticated or email not confirmed, redirect to sign in (guests have no email)
   if (!isAuthenticated || (!isGuest && !user?.email_confirmed_at)) {
     return <Navigate to="/signin" replace />;
+  }
+
+  // Don't show the form until we know this user still needs it
+  if (onboardingStatusLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   }
 
   // If already completed onboarding, show loading until the useEffect redirects
