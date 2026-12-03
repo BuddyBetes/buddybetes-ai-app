@@ -111,10 +111,11 @@ workflows:
       - *install
       - *web_build
       - *cap_sync
+      # ios_signing (above) has already installed the certificate and
+      # profile. Do not run `keychain initialize` here: it swaps in an
+      # empty keychain and Xcode then finds no distribution certificate.
       - name: Set up signing
-        script: |
-          keychain initialize
-          xcode-project use-profiles
+        script: xcode-project use-profiles
       - name: Set build number
         script: |
           cd ios/App
