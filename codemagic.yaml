@@ -26,7 +26,10 @@ definitions:
       script: npm run build
     cap_sync: &cap_sync
       name: Sync to iOS
-      script: npx cap sync ios
+      # The GCash/BPI payment QR codes are web-only; keep them out of the app
+      script: |
+        rm -f dist/gcash-qr.png dist/bpi-qr.png
+        npx cap sync ios
 
 workflows:
   # ---------------------------------------------------------------- #

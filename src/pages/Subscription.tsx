@@ -33,7 +33,8 @@ const Subscription = () => {
     setShowPaymentFlow(true);
   };
 
-  if (showPaymentFlow && selectedTier) {
+  // GCash/BPI/Stripe are web-only; Apple does not allow them in the iOS app
+  if (!isAppStore && showPaymentFlow && selectedTier) {
     return (
       <Layout>
         <AppHeader />
