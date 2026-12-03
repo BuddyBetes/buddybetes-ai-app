@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { webAppUrl } from '@/lib/webUrl';
+import { isGuestUser, setPrefersSignIn } from '@/lib/guestMode';
 import { User } from '@supabase/supabase-js';
 
 export function useAuthOperations() {
@@ -17,7 +19,7 @@ export function useAuthOperations() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/email-confirmed`,
+          emailRedirectTo: webAppUrl('/email-confirmed'),
           data: {
             signup_timestamp: new Date().toISOString(),
           }
@@ -37,7 +39,7 @@ export function useAuthOperations() {
       
       // Manually invoke custom email confirmation function
       if (data.user) {
-        const confirmationUrl = `${window.location.origin}/confirm?token=${data.user.id}`;
+        const confirmationUrl = webAppUrl(`/confirm?token=${data.user.id}`);
         
         try {
           const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
@@ -106,6 +108,7 @@ export function useAuthOperations() {
       });
       
       if (error) throw error;
+      setPrefersSignIn(false);
       
       return { error: null };
     } catch (error) {
@@ -116,6 +119,11 @@ export function useAuthOperations() {
   };
 
   const signOut = async () => {
+    // After leaving a real account, the next iOS launch shows sign-in rather
+    // than starting a fresh guest session
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session && !isGuestUser(session.user)) setPrefersSignIn(true);
+
     try {
       // Set a timeout to force logout if Supabase doesn't respond
       const timeoutPromise = new Promise((_, reject) => 

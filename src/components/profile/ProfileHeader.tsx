@@ -13,7 +13,7 @@ interface Profile {
 }
 
 const ProfileHeader = () => {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,7 +77,7 @@ const ProfileHeader = () => {
       </Avatar>
       
       <h2 className="text-xl font-bold">{loading ? 'Loading...' : getDisplayName()}</h2>
-      <p className="text-gray-500">{user?.email || ''}</p>
+      <p className="text-gray-500">{user?.email || (isGuest ? 'Guest account' : '')}</p>
     </motion.div>
   );
 };

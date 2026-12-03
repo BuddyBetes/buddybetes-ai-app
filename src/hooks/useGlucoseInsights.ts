@@ -1,6 +1,6 @@
 
+import { invokeAIFunction, isAIConsentError } from '@/lib/aiConsent';
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { useLogContext } from '@/context/LogContext';
 import { useToast } from '@/hooks/use-toast';
 
@@ -26,17 +26,24 @@ interface EnhancedInsight {
   priority?: 'high' | 'medium' | 'low';
 }
 
-export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m' = '7d') => {
+export const useGlucoseInsights = (
+  timeRange: '24h' | '7d' | '30d' | '3m' | '6m' = '7d',
+  // Off when the user has no access, so their data is not sent to the AI for
+  // insights they cannot see
+  { enabled = true }: { enabled?: boolean } = {},
+) => {
   const [insights, setInsights] = useState<string[]>([]);
   const [stats, setStats] = useState<GlucoseStats | null>(null);
   const [analysis, setAnalysis] = useState<InsightAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [consentRequired, setConsentRequired] = useState(false);
   const { getGlucoseLogsOnly, logs } = useLogContext();
   const { toast } = useToast();
 
   const fetchInsights = useCallback(async () => {
     try {
       setIsLoading(true);
+      setConsentRequired(false);
       
       // Get data count based on time range - for longer periods, get more data for context
       const dataCount = timeRange === '6m' ? 180 : timeRange === '3m' ? 90 : 30;
@@ -78,13 +85,22 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
       });
 
       // Call the Supabase Edge Function with enhanced data
-      const { data, error } = await supabase.functions.invoke('glucose-insights', {
+      const { data, error } = await invokeAIFunction('glucose-insights', {
         body: { 
           glucoseHistory: enhancedLogs,
           language: preferTagalog ? 'tagalog' : 'english',
           timeRange: timeRange
         }
       });
+
+      if (error && isAIConsentError(error)) {
+        // Not an error: the section shows a prompt to turn AI insights on
+        setConsentRequired(true);
+        setInsights([]);
+        setStats(null);
+        setAnalysis(null);
+        return;
+      }
 
       if (error) {
         console.error('Error fetching glucose insights:', error);
@@ -125,14 +141,19 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
   }, [getGlucoseLogsOnly, logs, toast, timeRange]);
 
   useEffect(() => {
-    fetchInsights();
-  }, [fetchInsights]);
+    if (enabled) {
+      fetchInsights();
+    } else {
+      setIsLoading(false);
+    }
+  }, [fetchInsights, enabled]);
 
-  return { 
-    insights, 
+  return {
+    insights,
     stats,
     analysis,
     isLoading,
+    consentRequired,
     refreshInsights: fetchInsights 
   };
 };

@@ -1,4 +1,5 @@
 
+import { invokeAIFunction } from '@/lib/aiConsent';
 import { supabase } from '@/integrations/supabase/client';
 import { browserSpeechToText } from '../browserSpeechServices';
 
@@ -24,7 +25,7 @@ export async function supabaseSpeechToText(payload: {
     throw new Error("Invalid base64 audio format");
   }
   
-  const { data, error } = await supabase.functions.invoke('speech-to-text', {
+  const { data, error } = await invokeAIFunction('speech-to-text', {
     body: payload
   });
   

@@ -1,4 +1,5 @@
 
+import { webAppUrl } from '@/lib/webUrl';
 import React, { useState } from 'react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -47,7 +48,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onCancel }) => {
       const { error } = await supabase.functions.invoke('send-password-reset', {
         body: {
           email: values.email,
-          resetUrl: `${window.location.origin}/reset-password`,
+          resetUrl: webAppUrl('/reset-password'),
         }
       });
 

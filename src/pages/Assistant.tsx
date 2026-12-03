@@ -55,6 +55,11 @@ const Assistant = () => {
         {/* Back Button (when coming from Add Log) */}
         <BackToLogButton visible={fromAddLog} />
 
+        {/* App Store guideline 1.4.1: health guidance must carry a disclaimer where it is shown */}
+        <p className="px-4 py-1 text-center text-[11px] text-gray-400">
+          AI can make mistakes. Not medical advice. Check with your doctor before changing your treatment.
+        </p>
+
         <AnimatePresence mode="wait">
           {mode === 'voice' ? (
             <VoiceMode

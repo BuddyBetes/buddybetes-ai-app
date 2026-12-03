@@ -1,5 +1,5 @@
 
-import { supabase } from '@/integrations/supabase/client';
+import { invokeAIFunction } from '@/lib/aiConsent';
 
 interface ParsedVoiceData {
   isGlucoseLog: boolean;
@@ -15,7 +15,7 @@ export const parseVoiceInput = async (message: string): Promise<ParsedVoiceData>
   try {
     console.log("Sending voice input for parsing:", message);
     
-    const { data, error } = await supabase.functions.invoke('parse-voice-input', {
+    const { data, error } = await invokeAIFunction('parse-voice-input', {
       body: { message }
     });
 

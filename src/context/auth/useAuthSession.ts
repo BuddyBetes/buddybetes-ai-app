@@ -1,7 +1,8 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { guestModeEnabled, isGuestUser, prefersSignIn, setPrefersSignIn } from '@/lib/guestMode';
 
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -98,9 +99,22 @@ export function useAuthSession() {
       try {
         setLoading(true);
         const { data: { session: initialSession } } = await supabase.auth.getSession();
-        
-        setSession(initialSession);
-        setUser(initialSession?.user ?? null);
+        let currentSession = initialSession;
+
+        // iOS skips the sign-in screen: open straight into the app as a guest.
+        // Loading stays on until this finishes so routes never flash /signin.
+        if (!currentSession && guestModeEnabled() && !prefersSignIn()) {
+          try {
+            const { data, error } = await supabase.auth.signInAnonymously();
+            if (error) throw error;
+            currentSession = data.session;
+          } catch (error) {
+            console.error('Guest sign-in failed, showing the sign-in screen:', error);
+          }
+        }
+
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
       } catch (error) {
         console.error('Error getting initial session:', error);
       } finally {
@@ -115,11 +129,21 @@ export function useAuthSession() {
     };
   }, []);
 
+  const startGuestSession = useCallback(async () => {
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) throw error;
+    setPrefersSignIn(false);
+    setSession(data.session);
+    setUser(data.user);
+  }, []);
+
   return {
     session,
     user,
     loading,
     isAuthenticated: !!user,
-    isPasswordRecovery
+    isPasswordRecovery,
+    isGuest: isGuestUser(user),
+    startGuestSession,
   };
 }

@@ -37,7 +37,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 const SignUp = () => {
-  const { signUp, isAuthenticated } = useAuth();
+  const { signUp, isGuest } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,6 +94,11 @@ const SignUp = () => {
   const toggleConfirmPasswordVisibility = () => {
     setShowConfirmPassword(!showConfirmPassword);
   };
+
+  // A new sign-up would start an empty account; guests upgrade in place instead
+  if (isGuest) {
+    return <Navigate to="/account/create" replace />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F8F8] p-4">

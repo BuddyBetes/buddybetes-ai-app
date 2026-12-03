@@ -14,12 +14,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     user, 
     loading, 
     isAuthenticated,
-    isPasswordRecovery 
+    isPasswordRecovery,
+    isGuest,
+    startGuestSession,
   } = useAuthSession();
 
   // Handle onboarding status
   const {
     hasCompletedOnboarding,
+    onboardingStatusLoading,
     setHasCompletedOnboarding
   } = useOnboardingStatus(user?.id, isPasswordRecovery);
 
@@ -42,9 +45,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signUp,
         signOut,
         hasCompletedOnboarding,
+        onboardingStatusLoading,
         setHasCompletedOnboarding,
         isPasswordRecovery,
         isSignupInProgress,
+        isGuest,
+        startGuestSession,
       }}
     >
       {children}

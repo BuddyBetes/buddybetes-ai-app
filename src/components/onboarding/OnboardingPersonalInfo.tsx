@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useAuth } from '@/context/AuthContext';
 import { 
   FormField, 
   FormItem, 
@@ -38,6 +39,7 @@ const OnboardingPersonalInfo: React.FC<OnboardingPersonalInfoProps> = ({
   marketingOptIn,
   setMarketingOptIn,
 }) => {
+  const { isGuest } = useAuth();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -105,6 +107,8 @@ const OnboardingPersonalInfo: React.FC<OnboardingPersonalInfoProps> = ({
             )}
           />
           
+          {/* Guests have no email address to subscribe with */}
+          {!isGuest && (
           <div className="flex items-start space-x-3 mt-6 p-4 bg-gray-50 rounded-lg">
             <Checkbox 
               id="marketing-opt-in"
@@ -124,6 +128,7 @@ const OnboardingPersonalInfo: React.FC<OnboardingPersonalInfoProps> = ({
               </p>
             </div>
           </div>
+          )}
         </form>
       </Form>
     </div>

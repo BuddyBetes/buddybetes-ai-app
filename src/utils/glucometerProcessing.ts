@@ -1,5 +1,5 @@
 
-import { supabase } from '@/integrations/supabase/client';
+import { invokeAIFunction } from '@/lib/aiConsent';
 import { detectGlucoseUnit, convertGlucoseValue } from '@/utils/glucoseUtils';
 import { GlucoseUnit } from '@/types/global';
 
@@ -27,7 +27,7 @@ export const processGlucometerImage = async (imageData: string): Promise<number 
     
     // Call the dedicated Supabase edge function for glucometer OCR
     console.log('Calling glucometer-ocr edge function...');
-    const response = await supabase.functions.invoke('glucometer-ocr', {
+    const response = await invokeAIFunction('glucometer-ocr', {
       body: { 
         image: base64Image
       }

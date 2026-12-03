@@ -47,3 +47,5 @@ android/app/src/main/res/xml/config.xml
 *.jks
 *.keystore
 keystore.properties
+# Supabase CLI local state
+supabase/.temp/

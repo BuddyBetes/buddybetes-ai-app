@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { usesAppStoreBilling } from '@/lib/purchases';
 
 type PaymentMethod = 'gcash' | 'bpi';
 
@@ -73,13 +74,16 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = ({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="text-center space-y-4">
-            <div className="bg-gray-100 p-4 rounded-lg max-w-52 mx-auto">
-              <img 
-                src={selectedPayment.qr} 
-                alt={`${selectedPayment.name} QR Code`} 
-                className="w-full h-48 object-contain"
-              />
-            </div>
+            {/* The QR images are stripped from the iOS build (codemagic.yaml) */}
+            {!usesAppStoreBilling() && (
+              <div className="bg-gray-100 p-4 rounded-lg max-w-52 mx-auto">
+                <img
+                  src={selectedPayment.qr}
+                  alt={`${selectedPayment.name} QR Code`}
+                  className="w-full h-48 object-contain"
+                />
+              </div>
+            )}
             
             <div className="space-y-2">
               <Label>Account Number / Mobile Number</Label>

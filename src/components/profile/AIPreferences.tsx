@@ -4,12 +4,10 @@ import { motion } from 'framer-motion';
 import { Languages } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { useGlucoseInsights } from '@/hooks/useGlucoseInsights';
 
 const AIPreferences = () => {
   const [isTagalogEnabled, setIsTagalogEnabled] = useState(false);
   const { toast } = useToast();
-  const { refreshInsights } = useGlucoseInsights();
   
   // Initialize state from localStorage on component mount
   useEffect(() => {
@@ -34,11 +32,9 @@ const AIPreferences = () => {
     setIsTagalogEnabled(checked);
     
     // Update localStorage to persist language preference
+    // The dashboard reads this when it loads, so insights switch language there
     localStorage.setItem('preferTagalog', checked ? 'true' : 'false');
-    
-    // Refresh insights to get them in the new language
-    refreshInsights();
-    
+
     // Show confirmation toast
     toast({
       title: checked ? "Nagbago ang Wika" : "Language Changed",
