@@ -13,6 +13,7 @@ import GlucoseChartSection from '@/components/dashboard/GlucoseChartSection';
 import InsightsSection from '@/components/dashboard/InsightsSection';
 import PaywallWrapper from '@/components/paywall/PaywallWrapper';
 import AnnouncementsCarousel from '@/components/dashboard/AnnouncementsCarousel';
+import { subscriptionsEnabled } from '@/lib/platformFeatures';
 
 const Dashboard = () => {
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | '3m' | '6m'>('7d');
@@ -68,18 +69,31 @@ const Dashboard = () => {
 
         <GlucoseChartSection glucoseLogs={glucoseLogs} />
 
-        <PaywallWrapper
-          feature="ai_insights"
-          title="AI-Powered Insights"
-          description="Get personalized diabetes insights powered by AI"
-        >
-          <InsightsSection
-            allInsights={insights}
-            isLoading={isLoading}
-            refreshInsights={refreshInsights}
-            consentRequired={consentRequired}
-          />
-        </PaywallWrapper>
+        {subscriptionsEnabled() ? (
+          <PaywallWrapper
+            feature="ai_insights"
+            title="AI-Powered Insights"
+            description="Get personalized diabetes insights powered by AI"
+          >
+            <InsightsSection
+              allInsights={insights}
+              isLoading={isLoading}
+              refreshInsights={refreshInsights}
+              consentRequired={consentRequired}
+            />
+          </PaywallWrapper>
+        ) : (
+          // iOS: no paywall teaser. Accounts that already have insights
+          // (from a web subscription) still see them; others see nothing.
+          canSeeInsights && (
+            <InsightsSection
+              allInsights={insights}
+              isLoading={isLoading}
+              refreshInsights={refreshInsights}
+              consentRequired={consentRequired}
+            />
+          )
+        )}
       </div>
     </Layout>
   );

@@ -57,8 +57,8 @@ const PrivacyPolicy = () => {
               <li><span className="font-medium">Event registrations:</span> events you sign up for and check-in codes.</li>
               <li>
                 <span className="font-medium">Subscription and payment records:</span> your plan, its status and
-                dates. If you pay by GCash or bank transfer, the receipt image you upload. Card and App Store
-                payments are handled by Stripe and Apple; we never see your full card details.
+                dates. If you pay by GCash or bank transfer, the receipt image you upload. Card payments are
+                handled by Stripe; we never see your full card details.
               </li>
               <li>
                 <span className="font-medium">Usage data:</span> pages you open, session times, device type and
@@ -115,7 +115,6 @@ const PrivacyPolicy = () => {
               <li><span className="font-medium">FatSecret:</span> food name lookups.</li>
               <li><span className="font-medium">Resend:</span> sending emails.</li>
               <li><span className="font-medium">Stripe:</span> card payments on the website.</li>
-              <li><span className="font-medium">Apple and RevenueCat:</span> App Store subscriptions in the iOS app.</li>
             </ul>
             <p>
               We may also disclose information if the law requires it, or to protect the safety of our users.
@@ -132,10 +131,6 @@ const PrivacyPolicy = () => {
             <p>
               See <Link to="/delete-account" className="underline text-primary">Deleting your account</Link> for
               full details, including how to request deletion by email.
-            </p>
-            <p>
-              If you subscribed through the App Store, deleting your account does not cancel the subscription.
-              Cancel it in your Apple ID subscription settings.
             </p>
           </Section>
 

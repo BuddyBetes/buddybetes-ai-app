@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { usesAppStoreBilling } from '@/lib/purchases';
 import { pendingPasswordFor } from '@/lib/guestMode';
+import { subscriptionsEnabled } from '@/lib/platformFeatures';
 
 const Profile = () => {
   const { signOut, isGuest, user } = useAuth();
@@ -23,6 +24,8 @@ const Profile = () => {
   const showPendingBadge = subscription?.status === 'pending' && !usesAppStoreBilling();
   const navigate = useNavigate();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  // No Upgrade or Premium cards in the iOS app
+  const showSubscriptionCards = subscriptionsEnabled();
 
   const handleLogout = async () => {
     try {
@@ -66,7 +69,7 @@ const Profile = () => {
         )}
 
         {/* Subscription Status */}
-        {!hasActiveSubscription && (
+        {showSubscriptionCards && !hasActiveSubscription && (
           <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -97,7 +100,7 @@ const Profile = () => {
           </div>
         )}
 
-        {hasActiveSubscription && (
+        {showSubscriptionCards && hasActiveSubscription && (
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4">
             <div className="flex items-center gap-3">
               <Crown className="h-5 w-5 text-green-600" />

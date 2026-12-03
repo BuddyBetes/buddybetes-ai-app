@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Purchases, type PurchasesPackage } from '@revenuecat/purchases-capacitor';
 import { supabase } from '@/integrations/supabase/client';
+import { IOS_SUBSCRIPTIONS_ENABLED } from '@/lib/platformFeatures';
 
 // Must match the entitlement identifier configured in the RevenueCat dashboard.
 export const PREMIUM_ENTITLEMENT = 'premium';
@@ -13,8 +14,10 @@ const IOS_API_KEY = import.meta.env.VITE_REVENUECAT_IOS_KEY as string | undefine
 /**
  * Apple requires digital features to be sold through In-App Purchase on iOS,
  * so the iOS app uses RevenueCat while web and Android keep Stripe/GCash/BPI.
+ * Off while iOS subscriptions are on hold (see platformFeatures.ts), so
+ * RevenueCat is never configured.
  */
-export const usesAppStoreBilling = () => Capacitor.getPlatform() === 'ios';
+export const usesAppStoreBilling = () => IOS_SUBSCRIPTIONS_ENABLED && Capacitor.getPlatform() === 'ios';
 
 let configured: Promise<void> | null = null;
 

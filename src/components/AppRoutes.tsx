@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { GlucoseUnitProvider } from '@/context/GlucoseUnitContext';
 import { SubscriptionProvider } from '@/context/SubscriptionContext';
+import { subscriptionsEnabled } from '@/lib/platformFeatures';
 
 // Page components
 import Dashboard from '@/pages/Dashboard';
@@ -64,6 +65,12 @@ const AppRoutes: React.FC = () => {
     </ProtectedRoute>
   );
 
+  // The iOS app has no subscription, payment or admin (receipts, discount
+  // codes) screens; any link to them lands on the dashboard instead.
+  const paymentsAllowed = subscriptionsEnabled();
+  const paymentRoute = (component: React.ReactNode) =>
+    paymentsAllowed ? component : <Navigate to="/dashboard" replace />;
+
   return (
     <Routes>
       <Route
@@ -81,14 +88,14 @@ const AppRoutes: React.FC = () => {
       <Route path="/email-verified" element={<EmailVerified />} />
       
       {/* Admin Routes */}
-      <Route path="/admin" element={<AdminAuth />} />
-      <Route path="/admin/dashboard" element={<AdminRoute><AdminLayout><AdminDashboardHome /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/receipts" element={<AdminRoute><AdminLayout><PaymentReceipts /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/campaigns" element={<AdminRoute><AdminLayout><EmailCampaigns /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/emails" element={<AdminRoute><AdminLayout><EmailManagement /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/events" element={<AdminRoute><AdminLayout><EventDashboard /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/events/scan/:eventId" element={<AdminRoute><AdminLayout><EventScannerView /></AdminLayout></AdminRoute>} />
-      <Route path="/admin/discounts" element={<AdminRoute><AdminLayout><DiscountCodes /></AdminLayout></AdminRoute>} />
+      <Route path="/admin" element={paymentRoute(<AdminAuth />)} />
+      <Route path="/admin/dashboard" element={paymentRoute(<AdminRoute><AdminLayout><AdminDashboardHome /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/receipts" element={paymentRoute(<AdminRoute><AdminLayout><PaymentReceipts /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/campaigns" element={paymentRoute(<AdminRoute><AdminLayout><EmailCampaigns /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/emails" element={paymentRoute(<AdminRoute><AdminLayout><EmailManagement /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/events" element={paymentRoute(<AdminRoute><AdminLayout><EventDashboard /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/events/scan/:eventId" element={paymentRoute(<AdminRoute><AdminLayout><EventScannerView /></AdminLayout></AdminRoute>)} />
+      <Route path="/admin/discounts" element={paymentRoute(<AdminRoute><AdminLayout><DiscountCodes /></AdminLayout></AdminRoute>)} />
       <Route
         path="/dashboard"
         element={renderProtectedRoute(<Dashboard />)}
@@ -107,11 +114,11 @@ const AppRoutes: React.FC = () => {
       />
       <Route
         path="/subscription"
-        element={renderProtectedRoute(<Subscription />)}
+        element={paymentRoute(renderProtectedRoute(<Subscription />))}
       />
       <Route
         path="/payment-success"
-        element={renderProtectedRoute(<PaymentSuccess />)}
+        element={paymentRoute(renderProtectedRoute(<PaymentSuccess />))}
       />
       <Route
         path="/onboarding"
