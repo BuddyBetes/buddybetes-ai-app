@@ -24,7 +24,7 @@
 | Styling | Tailwind CSS v3, shadcn/ui (Radix) |
 | Data | TanStack Query, React Router v6 |
 | Backend | Supabase — Postgres + RLS, Auth, Storage, Edge Functions (Deno) |
-| AI | Google Gemini (`gemini-2.5-flash`, `gemini-2.5-flash-preview-tts`) |
+| AI | Google Gemini (`gemini-2.5-flash`, `gemini-3.8-flash-lite-tts`) |
 | Email | Resend (`noreply@buddybetes.com`) |
 | Payments | Stripe + manual receipt verification |
 | Hosting | Netlify (SPA redirects and headers in `netlify.toml`) |

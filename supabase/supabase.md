@@ -43,7 +43,7 @@ supabase/
 | `pcmToWav(pcm, sampleRate, channels)` | Wraps Gemini's raw 16-bit PCM output in a WAV header |
 | `bytesToBase64` / `base64ToBytes` | Chunked base64 helpers (avoid stack overflow on large buffers) |
 
-Constants: `DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"`, `GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"`.
+Constants: `DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"`, `GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"`.
 Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fast.
 
 **Rules for new AI code**
@@ -60,7 +60,7 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 
 | Function | Request body | Returns | Called from |
 | --- | --- | --- | --- |
-| `glucose-assistant` | `{ message, glucoseHistory?, foodQuery?, makeBrief?, language = 'english', analyzeTrends? }` | assistant reply (+ stats / trend analysis / nutrition when requested) | `hooks/assistant/useAssistantResponse` |
+| `glucose-assistant` | `{ message, glucoseHistory?, history?, timeZone?, foodQuery?, makeBrief?, language = 'english', analyzeTrends? }` | assistant reply (+ stats / trend analysis / nutrition when requested) | `hooks/assistant/useAssistantResponse` |
 | `glucose-insights` | `{ glucoseHistory, language = 'english', timeRange = 'all' }` | structured insights; stats and analyzers in sibling modules | `useGlucoseInsights` |
 | `parse-voice-input` | `{ message }` | parsed glucose value / meal context intent | `services/voiceParsingService` |
 | `analyze-food-image` | `{ image }` (base64) | detected foods + nutrition estimates | `useImageAnalysis` / food camera |
@@ -68,7 +68,7 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | `speech-to-text` | `{ audio, language?, mimeType? }` (JSON base64 or multipart) | `{ text }` | voice recorder |
 | `text-to-speech` | `{ text, voice? }` | `{ audioContent, mimeType }` — WAV, **consume the returned mimeType** | `useSpeechSynthesis`, `components/voice/AudioPlayer` |
 
-`glucose-assistant` also enriches answers with FatSecret nutrition lookups (`FATSECRET_API_KEY`) and produces Tagalog output via a second Gemini pass when `language = 'tagalog'`.
+`glucose-assistant` also enriches answers with FatSecret nutrition lookups (`FATSECRET_API_KEY`) and produces Tagalog output via a second Gemini pass when `language = 'tagalog'`. Logs without a reading are listed as meals and left out of the stats. Don't `console.log` messages or logs here, since they are health data.
 
 ### Sign-in
 

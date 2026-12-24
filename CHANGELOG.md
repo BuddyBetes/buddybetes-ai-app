@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Voice assistant is now hands-free: it answers when you pause, keeps listening, and stops when you talk over it
+- Assistant replies start sooner: your message shows at once, greetings and plain questions skip the check for a glucose or meal log, and saving runs in the background
+- Spoken replies start with the first sentence while the rest is prepared, using the `gemini-3.8-flash-lite-tts` voice model (Google shuts the previous one down on January 30, 2027)
+- The assistant gets the last few messages of the current visit, so it can follow the conversation
 - Newsletter checkbox hidden during onboarding
 - Logs page redesigned: one compact list per day, readings marked Low, In range or High, a filter sheet, and details that show every recorded value
 - Medication and exercise can be edited on an existing log
@@ -27,6 +30,8 @@ All notable changes to this project will be documented in this file.
 
 
 ### Fixed
+- The assistant no longer sees meal-only logs as "undefined mg/dL" or counts them as 0 in trends
+- `glucose-assistant` no longer writes messages and glucose history to the function logs
 - Logs are grouped by the local day instead of the UTC day
 - Glucose filters no longer let through logs without a reading, and the end date of a custom range is included
 - Editing a log no longer adds "Before meal" on its own, and clearing a field now saves
