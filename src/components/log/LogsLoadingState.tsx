@@ -1,21 +1,22 @@
-
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
-interface LoadingStateProps {
-  user: any;
-}
-
-const LogsLoadingState: React.FC<LoadingStateProps> = ({ user }) => {
-  return (
-    <div className="flex flex-col items-center justify-center h-full py-12">
-      <Loader2 className="h-8 w-8 animate-spin text-buddy-500" />
-      <p className="mt-4 text-gray-500">Loading your glucose logs...</p>
-      <p className="mt-2 text-xs text-gray-400">
-        {user ? 'Fetching logs from your account' : 'Waiting for authentication...'}
-      </p>
+const LogsLoadingState: React.FC = () => (
+  <div role="status">
+    <span className="sr-only">Loading your logs</span>
+    <Skeleton className="mb-3 ml-1 h-5 w-24 bg-gray-200" />
+    <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
+      {[0, 1, 2, 3].map((row) => (
+        <div key={row} className="flex gap-3 px-4 py-4">
+          <Skeleton className="h-4 w-14 bg-gray-200" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-6 w-32 bg-gray-200" />
+            <Skeleton className="h-4 w-48 max-w-full bg-gray-200" />
+          </div>
+        </div>
+      ))}
     </div>
-  );
-};
+  </div>
+);
 
 export default LogsLoadingState;

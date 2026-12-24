@@ -162,7 +162,7 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 **Events** — public `/event/:eventId` page shows details, video section and RSVP. Registered users see **"Show QR Code"** instead of "Register Now". Admin scans at `/admin/events/scan/:eventId` using `html5-qrcode` → `event-checkin`.
 
-**Payments** — `pages/Subscription.tsx` → Stripe checkout (`create-stripe-checkout`) or manual receipt upload → `/payment-success` → `verify-stripe-payment`. Discount codes via `validate-discount-code` / `apply-discount-code`.
+**Payments** — off while `PAYMENTS_ENABLED` in `src/lib/features.ts` is false (`PaywallWrapper` passes through, `/subscription` redirects to `/dashboard`). When on: `pages/Subscription.tsx` → Stripe checkout (`create-stripe-checkout`) or manual receipt upload → `/payment-success` → `verify-stripe-payment`. Discount codes via `validate-discount-code` / `apply-discount-code`.
 
 **Admin analytics** — `pages/admin/AdminDashboardHome.tsx` composes `OverviewMetricsSection`, `DailyMetricsSection` (with `DayNavigator`), `DailyActiveUsersChart` and `MonthlyActiveUsersChart`, fed by `useMetricsData` / `services/metricsService.ts` and the analytics RPCs.
 

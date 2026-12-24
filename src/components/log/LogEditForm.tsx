@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Loader2 } from 'lucide-react';
 import { GlucoseLog } from '@/types/logs';
 import { useLogContext } from '@/context/LogContext';
 import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
 import { convertGlucoseValue } from '@/utils/glucoseUtils';
 import { format } from 'date-fns';
+import { MEAL_CONTEXT_LABELS } from '@/utils/logDisplay';
+import FilterChip from './filters/FilterChip';
 
 interface LogEditFormProps {
   log: GlucoseLog;
@@ -30,11 +31,13 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
   const [formData, setFormData] = useState({
     glucoseLevel: displayGlucoseValue,
     food: log.food || '',
-    mealContext: log.mealContext || 'before',
+    mealContext: log.mealContext,
     calories: log.calories?.toString() || '',
     protein: log.protein?.toString() || '',
     carbs: log.carbs?.toString() || '',
     fat: log.fat?.toString() || '',
+    medication: log.medication || '',
+    exercise: log.exercise || '',
     notes: log.notes || '',
     date: format(log.timestamp, 'yyyy-MM-dd'),
     time: format(log.timestamp, 'HH:mm')
@@ -43,13 +46,6 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleMealContextChange = (value: string) => {
-    setFormData(prev => ({ 
-      ...prev, 
-      mealContext: value as 'before' | 'after' | 'fasting' 
-    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -67,7 +63,10 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
       // Convert glucose level if needed
       let numericGlucoseLevel: number | undefined = undefined;
       
-      if (formData.glucoseLevel) {
+      if (formData.glucoseLevel === displayGlucoseValue) {
+        // Untouched: keep the stored value, since converting back from mmol/L would round it
+        numericGlucoseLevel = log.glucoseLevel;
+      } else if (formData.glucoseLevel) {
         numericGlucoseLevel = parseFloat(formData.glucoseLevel);
         
         // Convert from mmol/L to mg/dL if necessary for storage
@@ -85,16 +84,17 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
         timestamp,
         glucoseLevel: isNaN(numericGlucoseLevel!) ? undefined : numericGlucoseLevel,
         food: formData.food.trim() || undefined,
-        mealContext: formData.mealContext as 'before' | 'after' | 'fasting',
+        mealContext: formData.mealContext,
         calories: formData.calories ? Number(formData.calories) : undefined,
         protein: formData.protein ? Number(formData.protein) : undefined,
         carbs: formData.carbs ? Number(formData.carbs) : undefined,
         fat: formData.fat ? Number(formData.fat) : undefined,
+        medication: formData.medication.trim() || undefined,
+        exercise: formData.exercise.trim() || undefined,
         notes: formData.notes.trim() || undefined,
       };
       
-      await updateLog(updatedLog);
-      onComplete();
+      if (await updateLog(updatedLog)) onComplete();
     } catch (error) {
       console.error('Error updating log:', error);
     } finally {
@@ -105,60 +105,66 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor="date">Date</Label>
-            <Input
-              id="date"
-              name="date"
-              type="date"
-              value={formData.date}
-              onChange={handleInputChange}
-              required
-            />
+        <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+            <div className="space-y-2">
+              <Label htmlFor="date">Date</Label>
+              <Input
+              className="h-11 text-base"
+                id="date"
+                name="date"
+                type="date"
+                value={formData.date}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="time">Time</Label>
+              <Input
+              className="h-11 text-base"
+                id="time"
+                name="time"
+                type="time"
+                value={formData.time}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="time">Time</Label>
+            <Label htmlFor="glucoseLevel">Glucose ({glucoseUnit})</Label>
             <Input
-              id="time"
-              name="time"
-              type="time"
-              value={formData.time}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="glucoseLevel">Glucose Level ({glucoseUnit})</Label>
-            <Input
+              className="h-11 text-base"
               id="glucoseLevel"
               name="glucoseLevel"
               type="text"
+              inputMode="decimal"
               value={formData.glucoseLevel}
               onChange={handleInputChange}
-              placeholder={`Enter glucose level in ${glucoseUnit}`}
             />
           </div>
           
           <div className="space-y-2">
             <Label htmlFor="food">Food</Label>
             <Input
+              className="h-11 text-base"
               id="food"
               name="food"
               value={formData.food}
               onChange={handleInputChange}
-              placeholder="What did you eat?"
             />
           </div>
           
           <div className="space-y-2">
-            <Label>Nutritional Information</Label>
+            <Label>Nutrition</Label>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="calories" className="text-sm">Calories</Label>
                 <Input
+              className="h-11 text-base"
                   id="calories"
                   name="calories"
                   type="number"
@@ -172,6 +178,7 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
               <div className="space-y-1">
                 <Label htmlFor="protein" className="text-sm">Protein (g)</Label>
                 <Input
+              className="h-11 text-base"
                   id="protein"
                   name="protein"
                   type="number"
@@ -186,6 +193,7 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
               <div className="space-y-1">
                 <Label htmlFor="carbs" className="text-sm">Carbs (g)</Label>
                 <Input
+              className="h-11 text-base"
                   id="carbs"
                   name="carbs"
                   type="number"
@@ -200,6 +208,7 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
               <div className="space-y-1">
                 <Label htmlFor="fat" className="text-sm">Fat (g)</Label>
                 <Input
+              className="h-11 text-base"
                   id="fat"
                   name="fat"
                   type="number"
@@ -214,25 +223,45 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
           </div>
           
           <div className="space-y-2">
-            <Label>Meal Context</Label>
-            <RadioGroup 
-              value={formData.mealContext} 
-              onValueChange={handleMealContextChange}
-              className="flex space-x-4"
-            >
-              <div className="flex items-center space-x-1.5">
-                <RadioGroupItem value="before" id="before" />
-                <Label htmlFor="before" className="text-sm">Before meal</Label>
-              </div>
-              <div className="flex items-center space-x-1.5">
-                <RadioGroupItem value="after" id="after" />
-                <Label htmlFor="after" className="text-sm">After meal</Label>
-              </div>
-              <div className="flex items-center space-x-1.5">
-                <RadioGroupItem value="fasting" id="fasting" />
-                <Label htmlFor="fasting" className="text-sm">Fasting</Label>
-              </div>
-            </RadioGroup>
+            <Label id="meal-timing-label">Meal timing</Label>
+            <div role="group" aria-labelledby="meal-timing-label" className="flex flex-wrap gap-2">
+              {(['before', 'after', 'fasting'] as const).map((context) => (
+                <FilterChip
+                  key={context}
+                  selected={formData.mealContext === context}
+                  onClick={() =>
+                    setFormData(prev => ({
+                      ...prev,
+                      mealContext: prev.mealContext === context ? undefined : context,
+                    }))
+                  }
+                >
+                  {MEAL_CONTEXT_LABELS[context]}
+                </FilterChip>
+              ))}
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="medication">Medication</Label>
+            <Input
+              className="h-11 text-base"
+              id="medication"
+              name="medication"
+              value={formData.medication}
+              onChange={handleInputChange}
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="exercise">Exercise</Label>
+            <Input
+              className="h-11 text-base"
+              id="exercise"
+              name="exercise"
+              value={formData.exercise}
+              onChange={handleInputChange}
+            />
           </div>
           
           <div className="space-y-2">
@@ -242,17 +271,17 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
               name="notes"
               value={formData.notes}
               onChange={handleInputChange}
-              placeholder="Add any additional notes"
               rows={3}
             />
           </div>
         </div>
       </div>
       
-      <div className="flex justify-end gap-3 pt-4 mb-10">
+      <div className="grid grid-cols-2 gap-3 pt-2">
         <Button
           type="button"
           variant="outline"
+          className="h-11"
           onClick={onCancel}
           disabled={isSubmitting}
         >
@@ -260,6 +289,7 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
         </Button>
         <Button 
           type="submit"
+          className="h-11 bg-buddy-500 text-white hover:bg-buddy-600"
           disabled={isSubmitting}
         >
           {isSubmitting ? (
@@ -268,7 +298,7 @@ const LogEditForm: React.FC<LogEditFormProps> = ({ log, onCancel, onComplete }) 
               Saving...
             </>
           ) : (
-            'Save Changes'
+            'Save'
           )}
         </Button>
       </div>

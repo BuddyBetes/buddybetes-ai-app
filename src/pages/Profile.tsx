@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 const Profile = () => {
   const { signOut } = useAuth();
@@ -37,34 +38,39 @@ const Profile = () => {
       <div className="space-y-6 pb-28">
         <ProfileHeader />
         
-        {/* Subscription Status */}
-        {!hasActiveSubscription && (
+        {/* Payment status, for people who paid and are waiting for approval */}
+        {!hasActiveSubscription && subscription?.status === 'pending' && (
+          <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4">
+            <div className="flex items-center gap-3">
+              <Crown className="h-5 w-5 text-buddy-600" aria-hidden="true" />
+              <div>
+                <h3 className="font-medium text-gray-900">Premium</h3>
+                <p className="text-sm text-gray-600">Payment verification in progress</p>
+              </div>
+            </div>
+            <Badge variant="outline" className="border-yellow-200 bg-yellow-50 text-yellow-700">
+              Pending
+            </Badge>
+          </div>
+        )}
+
+        {PAYMENTS_ENABLED && !hasActiveSubscription && subscription?.status !== 'pending' && (
           <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Crown className="h-5 w-5 text-purple-600" />
                 <div>
                   <h3 className="font-medium text-purple-900">Upgrade to Premium</h3>
-                  <p className="text-sm text-purple-700">
-                    {subscription?.status === 'pending' 
-                      ? 'Payment verification in progress' 
-                      : 'Unlock AI insights and advanced features'}
-                  </p>
+                  <p className="text-sm text-purple-700">Unlock AI insights and advanced features</p>
                 </div>
               </div>
-              {subscription?.status === 'pending' ? (
-                <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
-                  Pending
-                </Badge>
-              ) : (
-                <Button 
-                  onClick={() => navigate('/subscription')}
-                  size="sm"
-                  className="bg-purple-600 hover:bg-purple-700"
-                >
-                  Upgrade
-                </Button>
-              )}
+              <Button
+                onClick={() => navigate('/subscription')}
+                size="sm"
+                className="bg-purple-600 hover:bg-purple-700"
+              >
+                Upgrade
+              </Button>
             </div>
           </div>
         )}

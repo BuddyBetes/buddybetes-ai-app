@@ -1,14 +1,17 @@
-
 import React, { useState } from 'react';
-import { Filter, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { format } from 'date-fns';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { LogFilters as LogFiltersType } from '@/types/filters';
-import DateRangeFilter from './DateRangeFilter';
-import CategoryFilters from './CategoryFilters';
-import ContentFilters from './ContentFilters';
-import GlucoseRangeFilter from './GlucoseRangeFilter';
+import { FilterPreset, LogFilters as LogFiltersType } from '@/types/filters';
+import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
+import {
+  GLUCOSE_CATEGORY_LABELS,
+  MEAL_CONTEXT_LABELS,
+  METHOD_LABELS,
+  toDisplayGlucose,
+} from '@/utils/logDisplay';
+import LogFilterSheet from './LogFilterSheet';
+import { CONTENT_FILTERS } from './contentFilters';
 
 interface LogFiltersProps {
   filters: LogFiltersType;
@@ -17,11 +20,7 @@ interface LogFiltersProps {
   onClearAll: () => void;
   totalLogs: number;
   filteredCount: number;
-  filterPresets: Array<{
-    label: string;
-    value: string;
-    getDateRange: () => { from: Date; to: Date };
-  }>;
+  filterPresets: FilterPreset[];
 }
 
 const LogFilters: React.FC<LogFiltersProps> = ({
@@ -31,120 +30,117 @@ const LogFilters: React.FC<LogFiltersProps> = ({
   onClearAll,
   totalLogs,
   filteredCount,
-  filterPresets
+  filterPresets,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const { glucoseUnit } = useGlucoseUnit();
+
+  // One removable tag per active filter
+  const active: Array<{ key: string; label: string; without: Partial<LogFiltersType> }> = [];
+  const { from, to } = filters.dateRange;
+  const { min, max } = filters.glucoseRange;
+  const day = (date: Date) => format(date, 'MMM d');
+  const level = (mgdl: number) => toDisplayGlucose(mgdl, glucoseUnit);
+
+  if (filters.quickDate) {
+    const preset = filterPresets.find((p) => p.value === filters.quickDate);
+    active.push({ key: 'quick', label: preset?.label ?? '', without: { quickDate: undefined } });
+  } else if (from || to) {
+    const label = from && to ? `${day(from)} to ${day(to)}` : from ? `From ${day(from)}` : `Until ${day(to!)}`;
+    active.push({ key: 'dates', label, without: { dateRange: {} } });
+  }
+  if (filters.glucoseCategory?.length) {
+    active.push({
+      key: 'category',
+      label: filters.glucoseCategory.map((c) => GLUCOSE_CATEGORY_LABELS[c]).join(', '),
+      without: { glucoseCategory: undefined },
+    });
+  }
+  if (min !== undefined || max !== undefined) {
+    const label =
+      min !== undefined && max !== undefined
+        ? `${level(min)} to ${level(max)} ${glucoseUnit}`
+        : min !== undefined
+          ? `At least ${level(min)} ${glucoseUnit}`
+          : `At most ${level(max!)} ${glucoseUnit}`;
+    active.push({ key: 'range', label, without: { glucoseRange: {} } });
+  }
+  if (filters.mealContext?.length) {
+    active.push({
+      key: 'meal',
+      label: filters.mealContext.map((c) => MEAL_CONTEXT_LABELS[c]).join(', '),
+      without: { mealContext: undefined },
+    });
+  }
+  if (filters.measurementMethod?.length) {
+    active.push({
+      key: 'method',
+      label: filters.measurementMethod.map((m) => METHOD_LABELS[m]).join(', '),
+      without: { measurementMethod: undefined },
+    });
+  }
+  CONTENT_FILTERS.forEach(({ key, label }) => {
+    if (filters[key] !== undefined) {
+      active.push({
+        key,
+        label: `${filters[key] ? 'With' : 'Without'} ${label.toLowerCase()}`,
+        without: { [key]: undefined },
+      });
+    }
+  });
 
   return (
-    <div className="mb-4">
-      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <div className="space-y-3">
-          {/* Mobile Layout */}
-          <div className="sm:hidden space-y-2">
-            <CollapsibleTrigger asChild>
-              <Button variant="outline" size="sm" className="w-full flex items-center justify-center gap-2 h-10">
-                <Filter className="h-4 w-4" />
-                <span>Filters</span>
-                {activeFiltersCount > 0 && (
-                  <Badge variant="secondary" className="ml-1">
-                    {activeFiltersCount}
-                  </Badge>
-                )}
-                {isOpen ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </Button>
-            </CollapsibleTrigger>
-            
-            {activeFiltersCount > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onClearAll}
-                className="w-full text-red-600 hover:text-red-700 hover:bg-red-50 h-10"
-              >
-                <X className="h-4 w-4 mr-1" />
-                Clear All Filters
-              </Button>
-            )}
-            
-            <div className="text-sm text-gray-600 text-center">
-              Showing {filteredCount} of {totalLogs} logs
-            </div>
-          </div>
-
-          {/* Desktop Layout */}
-          <div className="hidden sm:flex sm:items-center sm:justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <CollapsibleTrigger asChild>
-                <Button variant="outline" size="sm" className="flex items-center gap-2 h-9">
-                  <Filter className="h-4 w-4" />
-                  <span>Filters</span>
-                  {activeFiltersCount > 0 && (
-                    <Badge variant="secondary" className="ml-1">
-                      {activeFiltersCount}
-                    </Badge>
-                  )}
-                  {isOpen ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </Button>
-              </CollapsibleTrigger>
-              
-              {activeFiltersCount > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClearAll}
-                  className="text-red-600 hover:text-red-700 hover:bg-red-50 h-9"
-                >
-                  <X className="h-4 w-4 mr-1" />
-                  Clear All
-                </Button>
-              )}
-            </div>
-            
-            <div className="text-sm text-gray-600">
-              Showing {filteredCount} of {totalLogs} logs
-            </div>
-          </div>
+    <div>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-bold leading-9 tracking-tight text-gray-900">Logs</h1>
+          <p className="min-h-5 text-sm text-gray-600" aria-live="polite">
+            {totalLogs > 0 &&
+              (activeFiltersCount > 0
+                ? `${filteredCount} of ${totalLogs} logs`
+                : `${totalLogs} ${totalLogs === 1 ? 'log' : 'logs'}`)}
+          </p>
         </div>
+        {totalLogs > 0 && (
+          <Button variant="outline" className="h-11 gap-2 border-gray-300" onClick={() => setIsOpen(true)}>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            Filter
+          </Button>
+        )}
+      </div>
 
-        <CollapsibleContent className="space-y-4 mt-4">
-          <div className="bg-gray-50 p-3 sm:p-4 rounded-lg space-y-4 sm:space-y-6">
-            {/* Mobile: Single column, Desktop: Multi-column grid */}
-            <div className="space-y-4 sm:space-y-0 sm:grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-4 lg:gap-6">
-              <DateRangeFilter
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-                filterPresets={filterPresets}
-              />
-              
-              <CategoryFilters
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-              />
-              
-              <GlucoseRangeFilter
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-              />
-            </div>
-            
-            {/* Content filters in separate section with reduced spacing on mobile */}
-            <div className="border-t pt-3 sm:pt-4">
-              <ContentFilters
-                filters={filters}
-                onFiltersChange={onFiltersChange}
-              />
-            </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+      {active.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {active.map(({ key, label, without }) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={`Remove filter: ${label}`}
+              onClick={() => onFiltersChange({ ...filters, ...without })}
+              className="flex min-h-11 items-center gap-2 rounded-lg border border-buddy-500 bg-buddy-50 px-3 text-left text-sm font-medium text-buddy-700 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-buddy-500 focus-visible:ring-offset-2"
+            >
+              {label}
+              <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          ))}
+          {active.length > 1 && (
+            <Button variant="ghost" className="h-11 px-3 text-gray-700" onClick={onClearAll}>
+              Clear all
+            </Button>
+          )}
+        </div>
+      )}
+
+      <LogFilterSheet
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        onClearAll={onClearAll}
+        hasActiveFilters={activeFiltersCount > 0}
+        filteredCount={filteredCount}
+        filterPresets={filterPresets}
+      />
     </div>
   );
 };

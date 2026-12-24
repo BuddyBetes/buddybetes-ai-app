@@ -1,22 +1,32 @@
-
 import React from 'react';
-import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
-const LogsEmptyState: React.FC = () => {
+interface LogsEmptyStateProps {
+  /** Set when logs exist but the filters hide all of them. */
+  onClearFilters?: () => void;
+}
+
+const LogsEmptyState: React.FC<LogsEmptyStateProps> = ({ onClearFilters }) => {
+  const navigate = useNavigate();
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center justify-center py-10 text-center"
-    >
-      <div className="text-gray-400 mb-3">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      </div>
-      <h3 className="text-lg font-medium text-gray-700">No logs yet</h3>
-      <p className="text-gray-500 mt-2">Start tracking your glucose by adding a new log</p>
-    </motion.div>
+    <div className="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center">
+      <h2 className="text-lg font-semibold text-gray-900">
+        {onClearFilters ? 'No logs match these filters' : 'No logs yet'}
+      </h2>
+      <p className="mx-auto mt-1 max-w-xs text-[15px] text-gray-600">
+        {onClearFilters
+          ? 'Try a longer date range, or clear the filters to see everything.'
+          : 'Add a glucose reading, meal, medication or workout and it will show up here.'}
+      </p>
+      <Button
+        className="mt-5 h-11 bg-buddy-500 px-5 text-white hover:bg-buddy-600"
+        onClick={onClearFilters ?? (() => navigate('/add-log'))}
+      >
+        {onClearFilters ? 'Clear filters' : 'Add a log'}
+      </Button>
+    </div>
   );
 };
 

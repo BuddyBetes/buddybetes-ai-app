@@ -1,88 +1,100 @@
-
-import React, { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import React from 'react';
+import { ChevronRight, Dumbbell, LucideIcon, NotebookPen, Pill, Utensils } from 'lucide-react';
 import { GlucoseLog } from '@/types/logs';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useLogContext } from '@/context/LogContext';
-import LogDetailView from './LogDetailView';
-import { useToast } from '@/hooks/use-toast';
-import LogDisplay from './LogDisplay';
-import NutritionSection from './NutritionSection';
-import FoodSection from './FoodSection';
-import GlucoseSection from './GlucoseSection';
-import NotesSection from './NotesSection';
-import { formatDistanceToNow } from 'date-fns';
+import {
+  formatLogTime,
+  formatNutrition,
+  MEAL_CONTEXT_LABELS,
+  METHOD_LABELS,
+} from '@/utils/logDisplay';
+import GlucoseReading from './GlucoseReading';
 
 interface LogItemProps {
   log: GlucoseLog;
-  onClick?: (log: GlucoseLog) => void;
+  onSelect: (log: GlucoseLog) => void;
 }
 
-const LogItem: React.FC<LogItemProps> = ({ log, onClick }) => {
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const { toast } = useToast();
+const Line: React.FC<{ icon: LucideIcon; label: string; children: React.ReactNode }> = ({
+  icon: Icon,
+  label,
+  children,
+}) => (
+  <div className="flex gap-2.5">
+    <Icon className="mt-[3px] h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+    <div className="min-w-0 flex-1">
+      <span className="sr-only">{label}: </span>
+      {children}
+    </div>
+  </div>
+);
 
-  const handleOpenDetail = () => {
-    if (onClick) {
-      onClick(log);
-    } else {
-      setIsDetailOpen(true);
-    }
-  };
-
-  const formatTime = (date: Date) => {
-    return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const formatTimestamp = (timestamp: Date) => {
-    try {
-      return formatDistanceToNow(new Date(timestamp), { addSuffix: true });
-    } catch (e) {
-      console.error('Error formatting timestamp:', e);
-      return 'Invalid date';
-    }
-  };
+const LogItem: React.FC<LogItemProps> = ({ log, onSelect }) => {
+  const hasReading = log.glucoseLevel !== undefined;
+  const nutrition = formatNutrition(log);
+  const context = [
+    log.mealContext && MEAL_CONTEXT_LABELS[log.mealContext],
+    hasReading && log.glucoseMeasurementMethod && METHOD_LABELS[log.glucoseMeasurementMethod],
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const hasDetails = log.food || nutrition || log.medication || log.exercise || log.notes;
 
   return (
-    <>
-      <div 
-        className="p-4 rounded-lg bg-white shadow-sm mb-3 cursor-pointer hover:bg-gray-50 transition-colors"
-        onClick={handleOpenDetail}
+    <button
+      type="button"
+      onClick={() => onSelect(log)}
+      className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 active:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-buddy-500"
+    >
+      <time
+        dateTime={log.timestamp.toISOString()}
+        className="w-[4.25rem] shrink-0 pt-[3px] text-sm tabular-nums text-gray-600"
       >
-        {/* Two-row header */}
-        <div className="space-y-2 mb-4">
-          {/* Row 1: Badges + Chevron */}
-          <div className="flex items-center justify-between">
-            <LogDisplay log={log} />
-            <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+        {formatLogTime(log.timestamp)}
+      </time>
+
+      <div className="min-w-0 flex-1 space-y-2">
+        {hasReading && (
+          <div>
+            <GlucoseReading mgdl={log.glucoseLevel!} />
+            {context && <p className="mt-0.5 text-sm text-gray-600">{context}</p>}
           </div>
-          
-          {/* Row 2: Timestamp + Time */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">{formatTimestamp(log.timestamp)}</span>
-            <span className="text-xs text-gray-500">{formatTime(log.timestamp)}</span>
+        )}
+
+        {hasDetails && (
+          <div className="space-y-1.5 text-[15px] leading-[22px] text-gray-900 [overflow-wrap:anywhere]">
+            {(log.food || nutrition) && (
+              <Line icon={Utensils} label="Food">
+                {log.food && <p>{log.food}</p>}
+                {(nutrition || (!hasReading && context)) && (
+                  <p className="text-sm text-gray-600">
+                    {[!hasReading && context, nutrition].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+              </Line>
+            )}
+            {log.medication && (
+              <Line icon={Pill} label="Medication">
+                {log.medication}
+              </Line>
+            )}
+            {log.exercise && (
+              <Line icon={Dumbbell} label="Exercise">
+                {log.exercise}
+              </Line>
+            )}
+            {log.notes && (
+              <Line icon={NotebookPen} label="Notes">
+                <p className="line-clamp-2 text-gray-600">{log.notes}</p>
+              </Line>
+            )}
           </div>
-        </div>
+        )}
 
-        {/* Glucose section at full width */}
-        <GlucoseSection log={log} />
-
-        {/* Food section at full width */}
-        <FoodSection log={log} />
-
-        {/* Nutrition section at full width */}
-        <NutritionSection log={log} />
-
-        {/* Notes section at full width */}
-        <NotesSection log={log} />
+        {!hasReading && !hasDetails && <p className="text-[15px] text-gray-600">Empty log</p>}
       </div>
 
-      <LogDetailView 
-        log={log} 
-        isOpen={isDetailOpen} 
-        onClose={() => setIsDetailOpen(false)} 
-      />
-    </>
+      <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+    </button>
   );
 };
 

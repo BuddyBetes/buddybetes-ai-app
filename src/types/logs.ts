@@ -19,7 +19,7 @@ export interface GlucoseLog {
 export interface LogContextType {
   logs: GlucoseLog[];
   addLog: (log: Omit<GlucoseLog, 'id'>) => Promise<void>;
-  updateLog: (log: GlucoseLog) => Promise<void>; 
+  updateLog: (log: GlucoseLog) => Promise<boolean>;
   deleteLog: (logId: string) => Promise<void>;
   fetchLogs: () => Promise<void>;
   getRecentLogs: (count: number) => GlucoseLog[];

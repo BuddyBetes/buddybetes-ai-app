@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useNavigate } from 'react-router-dom';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 
 interface PaywallWrapperProps {
   children: React.ReactNode;
@@ -24,6 +25,10 @@ const PaywallWrapper: React.FC<PaywallWrapperProps> = ({
 }) => {
   const { hasFeatureAccess, isLoading } = useSubscription();
   const navigate = useNavigate();
+
+  if (!PAYMENTS_ENABLED) {
+    return <>{children}</>;
+  }
 
   if (isLoading) {
     return (

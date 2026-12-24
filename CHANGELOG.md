@@ -8,6 +8,15 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Voice assistant is now hands-free: it answers when you pause, keeps listening, and stops when you talk over it
 - Newsletter checkbox hidden during onboarding
+- Logs page redesigned: one compact list per day, readings marked Low, In range or High, a filter sheet, and details that show every recorded value
+- Medication and exercise can be edited on an existing log
+- Payments turned off with `PAYMENTS_ENABLED` in `src/lib/features.ts`: no paywall, upgrade card or subscription page, and AI insights are open to everyone
+
+### Fixed
+- Logs are grouped by the local day instead of the UTC day
+- Glucose filters no longer let through logs without a reading, and the end date of a custom range is included
+- Editing a log no longer adds "Before meal" on its own, and clearing a field now saves
+- A failed save keeps the edit form open
 
 ### Added
 - Initial application setup with Supabase authentication

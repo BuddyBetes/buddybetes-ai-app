@@ -156,32 +156,34 @@ export const useLogAPI = () => {
     }
   };
 
-  const updateLog = async (log: GlucoseLog) => {
+  /** Resolves to true once the change is saved, so the form knows whether to close. */
+  const updateLog = async (log: GlucoseLog): Promise<boolean> => {
     if (!user) {
       toast({
         title: "Authentication required",
         description: "Please sign in to update logs",
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     try {
       setIsLoading(true);
       
+      // undefined keys are dropped from the request, so send null to clear a field
       const logData = {
         timestamp: log.timestamp.toISOString(),
-        glucose_level: log.glucoseLevel,
-        meal_context: log.mealContext,
-        glucose_measurement_method: log.glucoseMeasurementMethod,
-        food: log.food,
-        calories: log.calories,
-        protein: log.protein,
-        carbs: log.carbs,
-        fat: log.fat,
-        exercise: log.exercise,
-        medication: log.medication,
-        notes: log.notes
+        glucose_level: log.glucoseLevel ?? null,
+        meal_context: log.mealContext ?? null,
+        glucose_measurement_method: log.glucoseMeasurementMethod ?? null,
+        food: log.food ?? null,
+        calories: log.calories ?? null,
+        protein: log.protein ?? null,
+        carbs: log.carbs ?? null,
+        fat: log.fat ?? null,
+        exercise: log.exercise ?? null,
+        medication: log.medication ?? null,
+        notes: log.notes ?? null
       };
 
       const { data, error } = await supabase
@@ -199,6 +201,7 @@ export const useLogAPI = () => {
           description: error.message,
           variant: "destructive",
         });
+        return false;
       } else if (data) {
         const updatedLog: GlucoseLog = {
           id: data.id,
@@ -218,11 +221,10 @@ export const useLogAPI = () => {
         
         setLogs(prev => prev.map(item => item.id === updatedLog.id ? updatedLog : item));
         
-        toast({
-          title: "Log updated successfully",
-          description: log.glucoseLevel ? `Glucose level: ${log.glucoseLevel} updated` : `Food log updated successfully`,
-        });
+        toast({ title: "Log updated" });
+        return true;
       }
+      return false;
     } catch (error) {
       console.error('Error updating log:', error);
       toast({
@@ -230,6 +232,7 @@ export const useLogAPI = () => {
         description: "An unexpected error occurred",
         variant: "destructive",
       });
+      return false;
     } finally {
       setIsLoading(false);
     }

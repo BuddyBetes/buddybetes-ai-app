@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { startOfDay, endOfDay, subDays, startOfMonth, endOfMonth } from 'date-fns';
 import { GlucoseLog } from '@/types/logs';
 import { LogFilters } from '@/types/filters';
+import { getGlucoseCategory } from '@/utils/logDisplay';
 
 const initialFilters: LogFilters = {
   dateRange: {},
@@ -65,8 +66,8 @@ export const useLogFilters = (logs: GlucoseLog[]) => {
           if (log.timestamp < from || log.timestamp > to) return false;
         }
       } else if (filters.dateRange.from || filters.dateRange.to) {
-        if (filters.dateRange.from && log.timestamp < filters.dateRange.from) return false;
-        if (filters.dateRange.to && log.timestamp > filters.dateRange.to) return false;
+        if (filters.dateRange.from && log.timestamp < startOfDay(filters.dateRange.from)) return false;
+        if (filters.dateRange.to && log.timestamp > endOfDay(filters.dateRange.to)) return false;
       }
 
       // Meal context filtering
@@ -79,16 +80,15 @@ export const useLogFilters = (logs: GlucoseLog[]) => {
         if (!log.glucoseMeasurementMethod || !filters.measurementMethod.includes(log.glucoseMeasurementMethod)) return false;
       }
 
-      // Glucose range filtering
-      if (log.glucoseLevel !== undefined) {
-        if (filters.glucoseRange.min !== undefined && log.glucoseLevel < filters.glucoseRange.min) return false;
-        if (filters.glucoseRange.max !== undefined && log.glucoseLevel > filters.glucoseRange.max) return false;
-      }
+      // Glucose range filtering (entries without a reading never match)
+      const { min, max } = filters.glucoseRange;
+      if (min !== undefined && (log.glucoseLevel === undefined || log.glucoseLevel < min)) return false;
+      if (max !== undefined && (log.glucoseLevel === undefined || log.glucoseLevel > max)) return false;
 
       // Glucose category filtering
-      if (filters.glucoseCategory && filters.glucoseCategory.length > 0 && log.glucoseLevel !== undefined) {
-        const category = log.glucoseLevel < 70 ? 'low' : log.glucoseLevel > 180 ? 'high' : 'normal';
-        if (!filters.glucoseCategory.includes(category)) return false;
+      if (filters.glucoseCategory && filters.glucoseCategory.length > 0) {
+        if (log.glucoseLevel === undefined) return false;
+        if (!filters.glucoseCategory.includes(getGlucoseCategory(log.glucoseLevel))) return false;
       }
 
       // Content filters

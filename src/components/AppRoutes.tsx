@@ -21,6 +21,7 @@ import Settings from '@/pages/settings/Settings';
 import Privacy from '@/pages/settings/Privacy';
 import Terms from '@/pages/Terms';
 import Subscription from '@/pages/Subscription';
+import { PAYMENTS_ENABLED } from '@/lib/features';
 import PaymentSuccess from '@/pages/PaymentSuccess';
 import DeleteAccountInfo from '@/pages/DeleteAccountInfo';
 
@@ -102,7 +103,7 @@ const AppRoutes: React.FC = () => {
       />
       <Route
         path="/subscription"
-        element={renderProtectedRoute(<Subscription />)}
+        element={PAYMENTS_ENABLED ? renderProtectedRoute(<Subscription />) : <Navigate to="/dashboard" replace />}
       />
       <Route
         path="/payment-success"
