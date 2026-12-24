@@ -9,7 +9,7 @@ Reference document for AI coding assistants. Everything here reflects the actual
 The backend is a single Supabase project (`zjqiikollqinafveesvo`):
 
 - **Postgres** with Row Level Security on every user-facing table
-- **Supabase Auth** (email + password, email confirmation required)
+- **Supabase Auth** (6-digit email codes; passwords only for `/admin` and the app store review account)
 - **Storage** for payment receipts and uploaded images
 - **Edge Functions** (Deno / TypeScript) for everything privileged: AI calls, email sending, payments, event check-in, admin verification
 
@@ -24,7 +24,7 @@ supabase/
     └── analyze-food-image/{services,utils}/ , glucose-insights/{analyzers,parser,prompts,stats,types}.ts
 ```
 
-`config.toml` lists functions that skip JWT verification (`verify_jwt = false`): `send-email-confirmation`, `send-password-reset`, `send-payment-receipt`, `send-payment-verified`, `invoke-payment-email`. Everything else requires an authorization header.
+`config.toml` lists functions that skip JWT verification (`verify_jwt = false`): `send-payment-receipt`, `send-payment-verified`, `invoke-payment-email`. Everything else requires an authorization header.
 
 ---
 
@@ -74,8 +74,6 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 
 | Function | Request body | Notes |
 | --- | --- | --- |
-| `send-email-confirmation` | `{ email, firstName, lastName, confirmationUrl, userId }` | signup confirmation; `verify_jwt = false` |
-| `send-password-reset` | `{ email, resetUrl, otp }` | `verify_jwt = false` |
 | `send-event-registration-email` | `{ email, firstName, lastName, eventTitle, eventDate, qrCode, userId }` | the reference template all others follow |
 | `send-payment-receipt` | `{ receiptId, userId }` | |
 | `send-payment-verified` | `{ receiptId, userId }` | links back to `https://app.buddybetes.com` |
@@ -110,7 +108,8 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 
 ## 4. Email rules
 
-- **Resend is the only email provider.** Supabase's built-in auth mailer must stay **disabled** — when it is on, users receive duplicate messages from a second sender.
+- **Resend sends every email.** Sign-in codes go from Supabase Auth through Resend's SMTP server. All other emails go through the functions above.
+- **Dashboard settings the sign-in codes need** (not stored in this repo): custom SMTP on; `templates/sign-in-code.html` pasted into both "Confirm sign up" and "Magic link or OTP", with subject `{{ .Token }} is your BuddyBetes code`; Email OTP Length 6; Email OTP Expiration 600 seconds; Confirm email on.
 - **Sender is always `BuddyBetes <noreply@buddybetes.com>`** (verified domain, Pro plan). A different or unverified `from` produces a Resend 422 `invalid from field`.
 - **Rate limit: 2 requests/second.** Batched sends must throttle and use exponential backoff on 429.
 - **`email_queue`** holds queued sends with retry state; a worker drains it. `email_logs` records outcomes (linked to `user_id` where known), `email_analytics` tracks opens/clicks, `email_unsubscribes` holds opt-outs — check it before any campaign send.

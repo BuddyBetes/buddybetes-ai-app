@@ -56,7 +56,7 @@ src/
 │   ├── analytics/            # MetricCard, DailyActiveUsersChart, DailyMetricsSection, …
 │   ├── assistant/            # TextMode, VoiceMode, MessageList, MessageInput
 │   ├── voice/                # BuddyFace (animated logo), VoiceTranscript
-│   ├── auth/                 # sign-in form, password reset flow pieces
+│   ├── auth/                 # EmailCodeAuth (shared by sign-in and sign-up), EmailStep, CodeStep, PasswordStep (review account only)
 │   ├── onboarding/           # multi-step onboarding UI
 │   ├── dashboard/            # stats, chart section, insights, announcements carousel
 │   ├── events/               # RSVP forms, QR display, QR scanner, registration list
@@ -70,7 +70,7 @@ src/
 ├── utils/                    # glucoseUtils, voiceParser, foodDetection
 ├── integrations/supabase/    # generated client + generated Database types
 ├── pages/                    # route components
-│   ├── auth/    SignIn, SignUp, ResetPassword, EmailConfirmed
+│   ├── auth/    SignIn, SignUp
 │   ├── admin/   AdminAuth, AdminDashboardHome, EventDashboard, EventScannerView,
 │   │            EmailManagement, EmailCampaigns, PaymentReceipts, DiscountCodes
 │   └── settings/ Settings, Help, Privacy
@@ -89,8 +89,7 @@ Single source of truth for navigation. Three categories:
 | `/` | redirect | → `/dashboard` if authenticated, else `/signin` |
 | `/signin` | `auth/SignIn` | wrapped in `PublicRoute` |
 | `/signup` | `auth/SignUp` | wrapped in `PublicRoute` |
-| `/confirm` | `auth/EmailConfirmed` | email confirmation landing |
-| `/reset-password` | `auth/ResetPassword` | |
+| `/confirm`, `/reset-password` | redirect | → `/signin`; links in older emails |
 | `/terms` | `Terms` | |
 | `/privacy-policy` | `PrivacyPolicy` | public; same text as the landing page policy |
 | `/event/:eventId` | `Event` | public event page + RSVP |
@@ -111,29 +110,28 @@ Single source of truth for navigation. Three categories:
 
 These behaviours were fixed deliberately; changing them reintroduces known bugs.
 
-1. **Email verification is mandatory.** After `signUp`, the user is signed out immediately and redirected to `/signin` with a reminder to confirm their email. They must never land on `/onboarding` straight from signup.
-2. **`isSignupInProgress`** (from `useAuthOperations`, exposed on `AuthContext`) guards against the race where the transient signup session briefly makes `useAuthSession` report an authenticated user.
-3. **`/onboarding` is reachable only after a confirmed email and a fresh sign-in.** `ProtectedRoute` gates every other page on `hasCompletedOnboarding`.
+1. **People sign in with a 6-digit code sent by email.** There are no passwords in the app. `sendCode` calls `signInWithOtp` and `verifyCode` calls `verifyOtp` with `type: 'email'`. Entering the code also proves the email address. Two exceptions use a password: `/admin`, and `REVIEW_EMAIL` (`lib/features.ts`) on the sign-in page, for app store reviewers who can't receive codes.
+2. **Sign-in never creates an account** (`shouldCreateUser: false`) and doesn't say whether an address has one. Only sign-up creates accounts, after the terms checkbox.
+3. **The code screen survives a restart.** `lib/pendingCode.ts` keeps the address for 10 minutes, because phones can close the app while someone reads the email.
 4. **Onboarding requires** gender, birthdate, height, weight and diabetes type. The "Complete Setup" button stays clickable at all times; missing fields surface as a toast, never as a disabled button.
-5. **Auth emails come from custom Resend edge functions**, not Supabase's built-in mailer (which must stay disabled — otherwise users get duplicates).
+5. **Supabase Auth sends the code emails** through Resend's SMTP server. The template is `supabase/templates/sign-in-code.html`; see `supabase/supabase.md` for the dashboard settings.
 
-Relevant files: `context/auth/useAuthSession.ts`, `useAuthOperations.ts`, `useOnboardingStatus.ts`, `components/ProtectedRoute.tsx`, `pages/auth/SignUp.tsx`, `pages/Onboarding.tsx`.
+Relevant files: `context/auth/useAuthSession.ts`, `useAuthOperations.ts`, `useOnboardingStatus.ts`, `components/ProtectedRoute.tsx`, `components/auth/*`, `lib/pendingCode.ts`, `pages/Onboarding.tsx`.
 
 ---
 
 ## 6. State model
 
 Provider stack in `App.tsx`:
-`BrowserRouter → QueryClientProvider → TooltipProvider → AuthProvider → PasswordResetProvider → LogProvider → AnalyticsTracker`.
+`BrowserRouter → QueryClientProvider → TooltipProvider → AuthProvider → LogProvider → AnalyticsTracker`.
 Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 | Context | Owns |
 | --- | --- |
-| `AuthContext` | session, user, `isAuthenticated`, `loading`, `signIn/signUp/signOut`, `hasCompletedOnboarding`, `isPasswordRecovery`, `isSignupInProgress` |
+| `AuthContext` | session, user, `isAuthenticated`, `loading`, `sendCode/verifyCode/signInForReview/signOut`, `hasCompletedOnboarding` |
 | `LogContext` | all glucose logs for the user + CRUD + derived helpers (`getRecentLogs`, `getLogsForToday`, `getAverageGlucose`) |
 | `GlucoseUnitContext` | mg/dL vs mmol/L display preference |
 | `SubscriptionContext` | active tier and feature access |
-| `PasswordResetContext` | token processing / link validation / reset completion |
 
 **Key hooks**
 

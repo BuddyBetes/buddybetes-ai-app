@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 interface TestEmailRequest {
-  emailType: 'confirmation' | 'password_reset' | 'payment_receipt' | 'payment_verified' | 'event_registration';
+  emailType: 'payment_receipt' | 'payment_verified' | 'event_registration';
   recipientEmail: string;
 }
 
@@ -62,25 +62,6 @@ const handler = async (req: Request): Promise<Response> => {
     let body: any = {};
 
     switch (emailType) {
-      case 'confirmation':
-        functionName = 'send-email-confirmation';
-        body = {
-          email: recipientEmail,
-          firstName: 'Test',
-          lastName: 'User',
-          confirmationUrl: 'https://app.buddybetes.com/confirm?test=true'
-        };
-        break;
-
-      case 'password_reset':
-        functionName = 'send-password-reset';
-        body = {
-          email: recipientEmail,
-          resetUrl: 'https://app.buddybetes.com/reset-password?test=true',
-          otp: '123456'
-        };
-        break;
-
       case 'payment_receipt':
         functionName = 'send-payment-receipt';
         // Create a test receipt

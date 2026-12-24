@@ -3,15 +3,15 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-export function useOnboardingStatus(userId: string | undefined, isPasswordRecovery: boolean) {
+export function useOnboardingStatus(userId: string | undefined) {
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (userId && !isPasswordRecovery) {
+    if (userId) {
       checkOnboardingStatus(userId);
     }
-  }, [userId, isPasswordRecovery]);
+  }, [userId]);
 
   const checkOnboardingStatus = async (userId: string) => {
     try {

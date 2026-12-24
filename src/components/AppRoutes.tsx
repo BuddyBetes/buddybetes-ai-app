@@ -12,8 +12,6 @@ import Logs from '@/pages/Logs';
 import SignIn from '@/pages/auth/SignIn';
 import SignUp from '@/pages/auth/SignUp';
 import Onboarding from '@/pages/Onboarding';
-import ResetPassword from '@/pages/auth/ResetPassword';
-import EmailConfirmed from '@/pages/auth/EmailConfirmed';
 import Profile from '@/pages/Profile';
 import Assistant from '@/pages/Assistant';
 import Event from '@/pages/Event';
@@ -157,9 +155,10 @@ const AppRoutes: React.FC = () => {
           </PublicRoute>
         }
       />
-      <Route path="/confirm" element={<EmailConfirmed />} />
+      {/* Links in emails sent before sign-in codes */}
+      <Route path="/confirm" element={<Navigate to="/signin" replace />} />
+      <Route path="/reset-password" element={<Navigate to="/signin" replace />} />
       <Route path="/delete-account" element={<DeleteAccountInfo />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/event/:eventId" element={<Event />} />
     </Routes>
   );

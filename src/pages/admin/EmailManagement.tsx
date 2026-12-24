@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const EmailManagement = () => {
   const [testEmail, setTestEmail] = useState('');
-  const [testType, setTestType] = useState<'confirmation' | 'password_reset' | 'payment_receipt'>('confirmation');
+  const [testType, setTestType] = useState<'payment_receipt'>('payment_receipt');
   const { toast } = useToast();
 
   const { data: emailLogs, refetch } = useQuery({
@@ -65,8 +65,6 @@ const EmailManagement = () => {
               value={testType}
               onChange={(e) => setTestType(e.target.value as any)}
             >
-              <option value="confirmation">Email Confirmation</option>
-              <option value="password_reset">Password Reset</option>
               <option value="payment_receipt">Payment Receipt</option>
             </select>
             <Button onClick={sendTestEmail} className="w-full sm:w-auto">Send Test</Button>

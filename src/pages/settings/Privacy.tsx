@@ -23,30 +23,14 @@ import { useToast } from '@/hooks/use-toast';
 
 const Privacy = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { signOut } = useAuth();
   const { toast } = useToast();
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isSendingReset, setIsSendingReset] = useState(false);
   const [sharesUsage, setSharesUsage] = useState(isUsageSharingOn);
 
   const handleUsageChange = (on: boolean) => {
     setUsageSharing(on);
     setSharesUsage(on);
-  };
-
-  const handlePasswordReset = async () => {
-    if (!user?.email) return;
-    setIsSendingReset(true);
-    // The same email the "Forgot password?" link sends
-    const { error } = await supabase.functions.invoke('send-password-reset', {
-      body: { email: user.email, resetUrl: `${window.location.origin}/reset-password` },
-    });
-    setIsSendingReset(false);
-    toast(
-      error
-        ? { title: 'Email not sent', description: 'Please try again.', variant: 'destructive' }
-        : { title: 'Check your email', description: `We sent a link to ${user.email}.` }
-    );
   };
 
   const handleDeleteAccount = async () => {
@@ -82,17 +66,6 @@ const Privacy = () => {
             Share usage data
             <Switch checked={sharesUsage} onCheckedChange={handleUsageChange} />
           </label>
-        </SettingsList>
-
-        <SettingsList footer={`We’ll email a link to ${user?.email ?? 'your address'} so you can set a new one.`}>
-          <button
-            type="button"
-            disabled={isSendingReset}
-            onClick={handlePasswordReset}
-            className={`${rowClass} hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60`}
-          >
-            {isSendingReset ? 'Sending...' : 'Change password'}
-          </button>
         </SettingsList>
 
         <SettingsList>

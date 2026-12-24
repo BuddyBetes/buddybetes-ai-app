@@ -1,118 +1,63 @@
-import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { User } from '@supabase/supabase-js';
+import { REVIEW_EMAIL } from '@/lib/features';
+import { SendCodeResult, VerifyCodeResult } from './types';
+
+/** Supabase's own minimum gap between two emails to one address. */
+const RESEND_WAIT_SECONDS = 60;
 
 export function useAuthOperations() {
-  const [isSignupInProgress, setIsSignupInProgress] = useState(false);
+  const sendCode = async (
+    email: string,
+    { createAccount }: { createAccount: boolean }
+  ): Promise<SendCodeResult> => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: createAccount },
+    });
 
-  const signUp = async (email: string, password: string) => {
-    console.log('[AUTH] Starting signup process for:', email);
-    
-    try {
-      // Set flag BEFORE calling supabase to block redirects
-      setIsSignupInProgress(true);
-      console.log('[AUTH] Signup process started - blocking redirects');
-      
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/email-confirmed`,
-          data: {
-            signup_timestamp: new Date().toISOString(),
-          }
-        }
-      });
-      
-      console.log('[AUTH] Signup response:', { 
-        hasUser: !!data.user, 
-        userId: data.user?.id,
-        emailSent: !error 
-      });
-      
-      if (error) {
-        console.error('[AUTH] Signup error:', error);
-        throw error;
-      }
-      
-      // Manually invoke custom email confirmation function
-      if (data.user) {
-        const confirmationUrl = `${window.location.origin}/confirm?token=${data.user.id}`;
-        
-        try {
-          const { error: emailError } = await supabase.functions.invoke('send-email-confirmation', {
-            body: {
-              email: email,
-              firstName: data.user.user_metadata?.first_name || '',
-              lastName: data.user.user_metadata?.last_name || '',
-              confirmationUrl: confirmationUrl,
-              userId: data.user.id
-            }
-          });
-          
-          if (emailError) {
-            console.error('[AUTH] Failed to send confirmation email:', emailError);
-          } else {
-            console.log('[AUTH] Custom confirmation email sent successfully');
-          }
-        } catch (emailErr) {
-          console.error('[AUTH] Email invocation error:', emailErr);
-        }
-        
-        // CRITICAL: Sign out immediately after signup to enforce email confirmation
-        // User must confirm email before they can sign in
-        console.log('[AUTH] Signing out user to enforce email confirmation');
-        await supabase.auth.signOut();
-        console.log('[AUTH] User signed out - email confirmation required');
-        
-        // Wait for auth state to propagate to prevent race conditions
-        await new Promise(resolve => setTimeout(resolve, 100));
-        console.log('[AUTH] Auth state propagated');
-        
-        // Clear flag AFTER everything completes
-        console.log('[AUTH] Signup process complete - unblocking redirects');
-        setIsSignupInProgress(false);
-      }
-      
-      // Check if profile was created by the trigger
-      if (data.user) {
-        setTimeout(async () => {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('id', data.user.id)
-            .maybeSingle();
-          
-          console.log('[AUTH] Profile check:', { 
-            profileExists: !!profile,
-            userId: data.user.id 
-          });
-        }, 1000);
-      }
-      
-      return { user: data.user, error: null };
-    } catch (error) {
-      console.error('[AUTH] Sign up error:', error);
-      setIsSignupInProgress(false); // Clear flag on error too
-      return { user: null, error: error as Error };
+    if (!error) return { ok: true, waitSeconds: RESEND_WAIT_SECONDS };
+
+    // No account with this email. The screen looks the same either way, so it
+    // doesn't tell someone else who uses a diabetes app.
+    if (!createAccount && error.code === 'otp_disabled') {
+      return { ok: true, waitSeconds: RESEND_WAIT_SECONDS };
     }
+
+    // "you can only request this after 42 seconds": the last code still works.
+    const wait = error.message.match(/after (\d+) second/);
+    if (wait) return { ok: true, waitSeconds: Number(wait[1]) };
+
+    console.error('Sending the code failed:', error.code ?? error.name);
+    if (error.status === 429) {
+      return { ok: false, message: 'Too many codes were requested. Try again in a few minutes.' };
+    }
+    if (error.code === 'email_address_invalid' || error.code === 'validation_failed') {
+      return { ok: false, message: 'Check the email address and try again.' };
+    }
+    return { ok: false, message: 'We couldn’t send the code. Check your connection and try again.' };
   };
 
-  const signIn = async (email: string, password: string) => {
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      
-      if (error) throw error;
-      
-      return { error: null };
-    } catch (error) {
-      console.error('Sign in error:', error);
-      // We'll handle the error display in the component
-      return { error: error as Error };
+  const verifyCode = async (email: string, code: string): Promise<VerifyCodeResult> => {
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+    if (!error) return { ok: true };
+
+    if (error.code === 'otp_expired') {
+      return { ok: false, message: 'That code is wrong or has expired. Check the latest email, or send a new code.' };
     }
+    console.error('Checking the code failed:', error.code ?? error.name);
+    if (error.status === 429) {
+      return { ok: false, message: 'Too many tries. Wait a few minutes, then try again.' };
+    }
+    return { ok: false, message: 'We couldn’t check the code. Check your connection and try again.' };
+  };
+
+  const signInForReview = async (password: string): Promise<VerifyCodeResult> => {
+    const { error } = await supabase.auth.signInWithPassword({ email: REVIEW_EMAIL, password });
+    if (!error) return { ok: true };
+
+    if (error.code === 'invalid_credentials') return { ok: false, message: 'That password is wrong.' };
+    console.error('Review sign-in failed:', error.code ?? error.name);
+    return { ok: false, message: 'We couldn’t sign you in. Check your connection and try again.' };
   };
 
   const signOut = async () => {
@@ -134,10 +79,5 @@ export function useAuthOperations() {
     }
   };
 
-  return {
-    signUp,
-    signIn,
-    signOut,
-    isSignupInProgress
-  };
+  return { sendCode, verifyCode, signInForReview, signOut };
 }

@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 - Logs page redesigned: one compact list per day, readings marked Low, In range or High, a filter sheet, and details that show every recorded value
 - Medication and exercise can be edited on an existing log
 - Turning off "Share usage data" now also stops Google Analytics in the app
+- Sign-in and sign-up use a 6-digit code sent by email instead of a password; `/admin` still uses a password, and so does the app store review account
+- Removed the password reset pages and the `send-email-confirmation` and `send-password-reset` functions
 - Payments turned off with `PAYMENTS_ENABLED` in `src/lib/features.ts`: no paywall, upgrade card or subscription page, and AI insights are open to everyone
 - Dashboard leads with the latest glucose reading, its day and time, and a 7-day average; the last meal is listed below it, and events moved to the end
 - Glucose chart uses a real time axis, straight lines between readings, a shaded 70 to 180 mg/dL band, and every reading in the chosen range

@@ -1,61 +1,21 @@
+import { Link } from 'react-router-dom';
+import EmailCodeAuth from '@/components/auth/EmailCodeAuth';
 
-import React, { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
-
-import { useAuth } from '@/context/AuthContext';
-import ForgotPassword from '@/components/auth/ForgotPassword';
-import SignInForm from '@/components/auth/SignInForm';
-import SignInLogo from '@/components/auth/SignInLogo';
-
-const SignIn = () => {
-  const { isAuthenticated } = useAuth();
-  const location = useLocation();
-  const [showForgotPassword, setShowForgotPassword] = useState(false);
-  
-  const fromSignup = location.state?.fromSignup;
-  const signupEmail = location.state?.email;
-  const requiresConfirmation = location.state?.requiresConfirmation;
-
-  // Redirect authenticated users directly to dashboard
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  if (showForgotPassword) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F8F8] p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="mx-auto w-full max-w-md"
-        >
-          <ForgotPassword onCancel={() => setShowForgotPassword(false)} />
-        </motion.div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F8F8] p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="mx-auto w-full max-w-md"
-      >
-        <SignInLogo />
-        
-        <SignInForm 
-          onForgotPassword={() => setShowForgotPassword(true)}
-          showEmailConfirmationReminder={fromSignup}
-          signupEmail={signupEmail}
-          emphasizeConfirmation={requiresConfirmation}
-        />
-      </motion.div>
-    </div>
-  );
-};
+const SignIn = () => (
+  <EmailCodeAuth
+    mode="signin"
+    title="Welcome Back"
+    description="Enter your email and we’ll send you a code to sign in."
+    submitLabel="Sign in"
+    footer={(email) => (
+      <p className="text-gray-600">
+        Don't have an account?{' '}
+        <Link to="/signup" state={{ email }} className="font-medium text-buddy-600 hover:text-buddy-700">
+          Create an account
+        </Link>
+      </p>
+    )}
+  />
+);
 
 export default SignIn;

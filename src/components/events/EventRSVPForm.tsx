@@ -67,7 +67,7 @@ const EventRSVPForm = ({ eventId }: EventRSVPFormProps) => {
       setIsNewUser(data.isNewUser);
       
       if (data.isNewUser) {
-        toast.success('Account created! Check your email to set your password.');
+        toast.success('You’re registered, and we made you a BuddyBetes account.');
       } else {
         toast.success('Registration successful!');
       }
@@ -118,9 +118,9 @@ const EventRSVPForm = ({ eventId }: EventRSVPFormProps) => {
                   <strong>Next Steps:</strong>
                 </p>
                 <ol className="text-sm text-gray-600 space-y-2">
-                  <li>✅ Check your email for a password setup link</li>
-                  <li>✅ Set your password to access your account</li>
-                  <li>✅ Start tracking your glucose levels!</li>
+                  <li>1. Open the BuddyBetes sign-in page</li>
+                  <li>2. Enter this email address</li>
+                  <li>3. Type in the 6-digit code we email you</li>
                 </ol>
               </div>
             </div>

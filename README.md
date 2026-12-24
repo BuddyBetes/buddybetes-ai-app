@@ -41,7 +41,7 @@
                 │ supabase-js (anon key, RLS enforced)
 ┌───────────────▼───────────────┐
 │  Supabase                     │
-│  ├── Auth (email confirmed)   │
+│  ├── Auth (email codes)       │
 │  ├── Postgres + RLS           │
 │  ├── Storage (receipts)       │
 │  └── Edge Functions (Deno)    │
