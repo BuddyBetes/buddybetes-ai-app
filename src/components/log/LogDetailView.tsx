@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import { Pencil, Trash2 } from 'lucide-react';
 import {
   Sheet,
-  SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -22,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { GlucoseLog } from '@/types/logs';
 import { useLogContext } from '@/context/LogContext';
 import { useToast } from '@/hooks/use-toast';
-import { useIsMobile } from '@/hooks/use-mobile';
+import AdaptiveSheetContent from '@/components/AdaptiveSheetContent';
 import { formatLogDay, formatLogTime, MEAL_CONTEXT_LABELS, METHOD_LABELS } from '@/utils/logDisplay';
 import GlucoseReading from './GlucoseReading';
 import LogEditForm from './LogEditForm';
@@ -39,7 +38,6 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ log, isOpen, onClose }) =
   const [isEditing, setIsEditing] = useState(false);
   const { deleteLog } = useLogContext();
   const { toast } = useToast();
-  const isMobile = useIsMobile();
 
   if (!log) return null;
 
@@ -81,14 +79,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ log, isOpen, onClose }) =
   return (
     <>
       <Sheet open={isOpen} onOpenChange={(open) => !open && close()}>
-        <SheetContent
-          side={isMobile ? 'bottom' : 'right'}
-          className={
-            isMobile
-              ? 'max-h-[88dvh] overflow-y-auto rounded-t-2xl px-5 pb-[calc(var(--safe-area-bottom)+1.5rem)]'
-              : 'w-full overflow-y-auto sm:max-w-md'
-          }
-        >
+        <AdaptiveSheetContent>
           <SheetHeader className="mb-5 pr-8 text-left">
             <SheetTitle>{isEditing ? 'Edit log' : formatLogDay(log.timestamp)}</SheetTitle>
             <SheetDescription className="text-gray-600">
@@ -141,7 +132,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ log, isOpen, onClose }) =
               </div>
             </>
           )}
-        </SheetContent>
+        </AdaptiveSheetContent>
       </Sheet>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
@@ -157,7 +148,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ log, isOpen, onClose }) =
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
-              className="h-11 bg-red-700 text-white hover:bg-red-800"
+              className="h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </AlertDialogAction>

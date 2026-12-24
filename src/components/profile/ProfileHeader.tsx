@@ -1,8 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { User } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -63,22 +62,20 @@ const ProfileHeader = () => {
     return user?.email || 'User';
   };
 
+  const name = getDisplayName();
+
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center mb-6 pt-4"
-    >
-      <Avatar className="w-24 h-24 mb-4">
-        <AvatarImage src="" alt="Profile" />
-        <AvatarFallback className="bg-buddy-100 text-buddy-800 text-2xl">
-          {loading ? <User size={40} /> : getInitials()}
+    <div className="flex items-center gap-4">
+      <Avatar className="h-16 w-16">
+        <AvatarFallback className="bg-buddy-100 text-xl font-medium text-buddy-700" aria-hidden="true">
+          {loading ? <User size={28} /> : getInitials()}
         </AvatarFallback>
       </Avatar>
-      
-      <h2 className="text-xl font-bold">{loading ? 'Loading...' : getDisplayName()}</h2>
-      <p className="text-gray-500">{user?.email || ''}</p>
-    </motion.div>
+      <div className="min-w-0">
+        <p className="truncate text-xl font-semibold text-gray-900">{loading ? 'Loading...' : name}</p>
+        {name !== user?.email && <p className="truncate text-[15px] text-gray-600">{user?.email}</p>}
+      </div>
+    </div>
   );
 };
 

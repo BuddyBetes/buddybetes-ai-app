@@ -10,6 +10,7 @@ import {
   METHOD_LABELS,
   toDisplayGlucose,
 } from '@/utils/logDisplay';
+import PageTitle from '@/components/PageTitle';
 import LogFilterSheet from './LogFilterSheet';
 import { CONTENT_FILTERS } from './contentFilters';
 
@@ -93,7 +94,7 @@ const LogFilters: React.FC<LogFiltersProps> = ({
     <div>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-9 tracking-tight text-gray-900">Logs</h1>
+          <PageTitle>Logs</PageTitle>
           <p className="min-h-5 text-sm text-gray-600" aria-live="polite">
             {totalLogs > 0 &&
               (activeFiltersCount > 0

@@ -21,6 +21,11 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-R4Q52S5TDT"></script>
     <script>
+      // Google Analytics stays off if "Share usage data" was turned off (src/lib/usageSharing.ts)
+      try {
+        window['ga-disable-G-R4Q52S5TDT'] = localStorage.getItem('shareUsageData') === 'false';
+      } catch (e) { /* storage blocked: keep the default */ }
+
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());

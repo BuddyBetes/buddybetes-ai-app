@@ -193,7 +193,7 @@ const GlucometerCapture: React.FC<GlucometerCaptureProps> = ({ onCapture, onClos
           </Button>
           <Button 
             onClick={submitManualReading} 
-            className="bg-buddy-500 hover:bg-buddy-600"
+            className="bg-buddy-600 hover:bg-buddy-700"
           >
             Submit
           </Button>
@@ -258,7 +258,7 @@ const GlucometerCapture: React.FC<GlucometerCaptureProps> = ({ onCapture, onClos
             <Button 
               onClick={captureImage} 
               size="icon"
-              className="bg-buddy-500 hover:bg-buddy-600 rounded-full h-16 w-16"
+              className="bg-buddy-600 hover:bg-buddy-700 rounded-full h-16 w-16"
             >
               <Camera className="h-8 w-8" />
             </Button>
@@ -286,7 +286,7 @@ const GlucometerCapture: React.FC<GlucometerCaptureProps> = ({ onCapture, onClos
             <Button 
               onClick={confirmImage} 
               size="icon"
-              className="bg-buddy-500 hover:bg-buddy-600 rounded-full"
+              className="bg-buddy-600 hover:bg-buddy-700 rounded-full"
               disabled={isProcessing}
             >
               {isProcessing ? (

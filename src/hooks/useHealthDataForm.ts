@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
@@ -57,12 +57,6 @@ export const useHealthDataForm = (healthData: HealthData, onUpdate: () => void, 
     glucose_unit: healthData.glucose_unit || 'mg/dL',
   });
   
-  // Debug logging
-  useEffect(() => {
-    console.log('HealthDataForm initialized with:', healthData);
-    console.log('FormData initialized as:', formData);
-  }, []);
-
   const handleInputChange = (name: string, value: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };

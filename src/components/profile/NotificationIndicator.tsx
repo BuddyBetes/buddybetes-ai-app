@@ -13,10 +13,13 @@ const NotificationIndicator: React.FC<NotificationIndicatorProps> = ({ className
   const { unreadCount, isLoading } = useNotifications();
   
   return (
-    <SheetTrigger className={cn("relative", className)}>
-      <Bell className="h-5 w-5" />
+    <SheetTrigger
+      aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+      className={cn('relative flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100', className)}
+    >
+      <Bell className="h-5 w-5" aria-hidden="true" />
       {!isLoading && unreadCount > 0 && (
-        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+        <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs font-bold text-white">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       )}

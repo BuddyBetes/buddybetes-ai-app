@@ -15,15 +15,15 @@
     --input: 214.3 31.8% 91.4%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 47.4% 11.2%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 181 62% 27%; /* buddy-600: 6:1 with white text */
+    --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 100% 50%;
-    --destructive-foreground: 210 40% 98%;
-    --ring: 215 20.2% 65.1%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 181 62% 33%;
     --radius: 0.5rem;
     
     /* BuddyBetes Colors - Updated with new primary color */

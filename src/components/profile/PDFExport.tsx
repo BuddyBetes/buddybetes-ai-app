@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { FileText, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { pdf } from '@react-pdf/renderer';
 import { usePDFExport } from '@/hooks/usePDFExport';
+import { rowClass } from './SettingsList';
 import PDFDocument from './PDFDocument';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -60,32 +60,28 @@ const PDFExport = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button 
-          variant="outline" 
-          className="w-full h-12"
+        <button
+          type="button"
           disabled={isExporting}
+          className={`${rowClass} hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-60`}
         >
-          {isExporting ? (
-            <Download className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <FileText className="mr-2 h-4 w-4" />
-          )}
-          {isExporting ? 'Generating PDF...' : 'Export to PDF'}
-        </Button>
+          {isExporting ? 'Making your PDF...' : 'Export PDF report'}
+          <Download className="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
+        </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56">
-        <DropdownMenuLabel>Select Report Period</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>Report period</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleExport(30)}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleExport(30)}>
           Last 30 days
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleExport(90)}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleExport(90)}>
           Last 3 months
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleExport(180)}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleExport(180)}>
           Last 6 months
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleExport(365)}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleExport(365)}>
           Last year
         </DropdownMenuItem>
       </DropdownMenuContent>

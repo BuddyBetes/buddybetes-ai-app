@@ -152,7 +152,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onClose }) => 
             <Button 
               onClick={captureImage} 
               size="icon"
-              className="bg-buddy-500 hover:bg-buddy-600 rounded-full h-16 w-16"
+              className="bg-buddy-600 hover:bg-buddy-700 rounded-full h-16 w-16"
             >
               <Camera className="h-8 w-8" />
             </Button>
@@ -170,7 +170,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onClose }) => 
             <Button 
               onClick={confirmImage} 
               size="icon"
-              className="bg-buddy-500 hover:bg-buddy-600 rounded-full"
+              className="bg-buddy-600 hover:bg-buddy-700 rounded-full"
             >
               <Check className="h-6 w-6" />
             </Button>

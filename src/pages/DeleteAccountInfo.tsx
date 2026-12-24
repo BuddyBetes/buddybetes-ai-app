@@ -143,7 +143,8 @@ const DeleteAccountInfo = () => {
           </a>
           <p className="mt-6 text-xs text-gray-500">
             BuddyBetes — Your diabetes management companion 💙 ·{' '}
-            <a href="/terms" className="underline">Terms of Service</a>
+            <a href="/terms" className="underline">Terms of Service</a> ·{' '}
+            <a href="/privacy-policy" className="underline">Privacy Policy</a>
           </p>
         </section>
       </div>

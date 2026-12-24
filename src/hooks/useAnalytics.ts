@@ -1,6 +1,7 @@
 
 import { useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { isUsageSharingOn } from '@/lib/usageSharing';
 import { supabase } from '@/integrations/supabase/client';
 
 export const useAnalytics = () => {
@@ -8,7 +9,7 @@ export const useAnalytics = () => {
 
   // Track page visits
   const trackPageVisit = useCallback(async (page: string) => {
-    if (!user) return;
+    if (!user || !isUsageSharingOn()) return;
 
     try {
       await supabase.from('user_activity_logs').insert({
@@ -24,7 +25,7 @@ export const useAnalytics = () => {
 
   // Track feature clicks
   const trackFeatureClick = useCallback(async (feature: string, metadata?: Record<string, any>) => {
-    if (!user) return;
+    if (!user || !isUsageSharingOn()) return;
 
     try {
       await supabase.from('user_activity_logs').insert({
@@ -44,6 +45,7 @@ export const useAnalytics = () => {
 
     try {
       if (action === 'start') {
+        if (!isUsageSharingOn()) return;
         const { data, error } = await supabase.from('user_sessions').insert({
           user_id: user.id,
           device_type: getDeviceType(),

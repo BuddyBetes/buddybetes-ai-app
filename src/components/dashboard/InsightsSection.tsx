@@ -1,100 +1,70 @@
-
 import React from 'react';
-import { motion } from 'framer-motion';
-import { AlertCircle, RefreshCw, Brain } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import InsightCard from '@/components/insights/InsightCard';
 
 interface InsightsSectionProps {
-  allInsights: string[];
+  insights: string[];
+  hasReadings: boolean;
   isLoading: boolean;
-  refreshInsights: () => void;
+  hasError: boolean;
+  onRefresh: () => void;
 }
 
 const InsightsSection: React.FC<InsightsSectionProps> = ({
-  allInsights,
+  insights,
+  hasReadings,
   isLoading,
-  refreshInsights
-}) => {
-  // Don't render the section if there are no insights and not loading
-  if (!isLoading && allInsights.length === 0) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="p-5 rounded-xl bg-white shadow-sm"
-      >
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-gray-800">AI Insights</h3>
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={refreshInsights}
-          >
-            <RefreshCw size={14} className="mr-1" />
-            Refresh
-          </Button>
-        </div>
-        
-        <div className="text-center py-8">
-          <Brain className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">
-            Start logging your glucose readings to receive AI-powered insights
-          </p>
-        </div>
-      </motion.div>
-    );
-  }
+  hasError,
+  onRefresh,
+}) => (
+  <section aria-labelledby="insights" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+    <div className="flex items-center justify-between">
+      <h2 id="insights" className="text-lg font-semibold text-gray-900">
+        AI insights
+      </h2>
+      {hasReadings && !isLoading && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Refresh insights"
+          className="-my-2 -mr-2 h-11 w-11 text-gray-600"
+          onClick={onRefresh}
+        >
+          <RefreshCw aria-hidden="true" />
+        </Button>
+      )}
+    </div>
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="p-5 rounded-xl bg-white shadow-sm"
-    >
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold mb-4 text-gray-800">AI Insights</h3>
-        <div className="mb-4">
-          {isLoading ? null : (
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={refreshInsights}
-            >
-              <RefreshCw size={14} className="mr-1" />
-              Refresh
-            </Button>
-          )}
-        </div>
+    {isLoading ? (
+      <div role="status" aria-label="Loading insights" className="mt-4 space-y-3">
+        {['w-full', 'w-11/12', 'w-2/3'].map((width) => (
+          <div key={width} className={`h-4 animate-pulse rounded bg-gray-100 motion-reduce:animate-none ${width}`} />
+        ))}
       </div>
-      
-      <Alert variant="default" className="mb-4 bg-gray-50 border-gray-200">
-        <AlertCircle className="h-4 w-4 text-gray-500 mr-2" />
-        <AlertDescription className="text-xs text-gray-600">
-          These insights are AI-generated based on your glucose, meal, and exercise data. Always consult healthcare professionals for medical decisions.
-        </AlertDescription>
-      </Alert>
-      
-      <div className="space-y-3">
-        {isLoading ? (
-          <div className="flex justify-center p-4">
-            <div className="w-6 h-6 border-2 border-buddy-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        ) : (
-          allInsights.map((insight, index) => (
-            <InsightCard 
-              key={index} 
-              insight={insight} 
-              index={index}
-            />
-          ))
-        )}
-      </div>
-    </motion.div>
-  );
-};
+    ) : insights.length > 0 ? (
+      <>
+        <ul className="mt-2 divide-y divide-gray-200">
+          {insights.map((insight, index) => (
+            <li key={index} className="py-3 text-[15px] leading-6 text-gray-900">
+              {insight}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-sm text-gray-600">
+          Written by AI from your logs, and it can be wrong. Talk to your care team before changing
+          your treatment.
+        </p>
+      </>
+    ) : (
+      <p className="mt-2 text-[15px] text-gray-600">
+        {!hasReadings
+          ? 'Log a glucose reading to get insights.'
+          : hasError
+            ? 'Insights didn’t load. Use the refresh button to try again.'
+            : 'No insights right now.'}
+      </p>
+    )}
+  </section>
+);
 
 export default InsightsSection;

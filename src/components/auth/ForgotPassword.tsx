@@ -134,7 +134,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onCancel }) => {
               
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-buddy-500 hover:bg-buddy-600 transition-all duration-200 mt-4 text-base font-medium"
+                className="w-full h-12 bg-buddy-600 hover:bg-buddy-700 transition-all duration-200 mt-4 text-base font-medium"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? "Sending..." : "Send Reset Link"}

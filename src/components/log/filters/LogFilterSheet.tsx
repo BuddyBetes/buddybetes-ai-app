@@ -3,10 +3,10 @@ import { format, isValid, parseISO } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { FilterPreset, LogFilters } from '@/types/filters';
 import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
-import { useIsMobile } from '@/hooks/use-mobile';
+import AdaptiveSheetContent from '@/components/AdaptiveSheetContent';
 import { convertGlucoseValue } from '@/utils/glucoseUtils';
 import {
   GLUCOSE_CATEGORY_LABELS,
@@ -239,18 +239,11 @@ const LogFilterSheet: React.FC<LogFilterSheetProps> = ({
   filteredCount,
   ...fields
 }) => {
-  const isMobile = useIsMobile();
   const [resetCount, setResetCount] = useState(0);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side={isMobile ? 'bottom' : 'right'}
-        className={cn(
-          'flex flex-col gap-0 p-0',
-          isMobile ? 'max-h-[88dvh] rounded-t-2xl' : 'w-full sm:max-w-md'
-        )}
-      >
+      <AdaptiveSheetContent className="flex flex-col gap-0 overflow-hidden p-0">
         <SheetHeader className="px-5 pb-4 pt-5 text-left">
           <SheetTitle>Filter logs</SheetTitle>
           <SheetDescription className="sr-only">The list updates as you choose.</SheetDescription>
@@ -273,13 +266,13 @@ const LogFilterSheet: React.FC<LogFilterSheetProps> = ({
             Clear all
           </Button>
           <Button
-            className="h-11 flex-1 bg-buddy-500 text-white hover:bg-buddy-600"
+            className="h-11 flex-1 bg-buddy-600 text-white hover:bg-buddy-700"
             onClick={() => onOpenChange(false)}
           >
             Show {filteredCount} {filteredCount === 1 ? 'log' : 'logs'}
           </Button>
         </div>
-      </SheetContent>
+      </AdaptiveSheetContent>
     </Sheet>
   );
 };

@@ -104,13 +104,7 @@ const SignUp = () => {
         className="mx-auto w-full max-w-md"
       >
         <div className="flex flex-col items-center space-y-6 mb-8">
-          <motion.div 
-            className="w-20 h-20 rounded-full bg-white flex items-center justify-center"
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <img src="/logo.png" alt="BuddyBetes Logo" className="w-16 h-16" />
-          </motion.div>
+          <img src="/logo.png" alt="BuddyBetes" className="h-16 w-16" />
           <div className="text-center">
             <h1 className="text-3xl font-semibold tracking-tight mb-2">Create Account</h1>
             <p className="text-gray-500 text-lg">
@@ -152,14 +146,14 @@ const SignUp = () => {
                             type={showPassword ? "text" : "password"}
                             placeholder="••••••••" 
                             {...field} 
-                            className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-10"
+                            className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-12"
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={togglePasswordVisibility}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                          tabIndex={-1}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-gray-600 hover:text-gray-700"
                         >
                           {showPassword ? (
                             <EyeOff className="h-5 w-5" />
@@ -184,14 +178,14 @@ const SignUp = () => {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="••••••••" 
                             {...field} 
-                            className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-10"
+                            className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-12"
                           />
                         </FormControl>
                         <button
                           type="button"
                           onClick={toggleConfirmPasswordVisibility}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                          tabIndex={-1}
+                          aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-gray-600 hover:text-gray-700"
                         >
                           {showConfirmPassword ? (
                             <EyeOff className="h-5 w-5" />
@@ -220,7 +214,7 @@ const SignUp = () => {
                       <div className="space-y-1 leading-none">
                         <FormLabel className="text-sm font-medium leading-none">
                           I have read and accept the{" "}
-                          <Link to="/terms" className="text-buddy-500 hover:underline cursor-pointer">
+                          <Link to="/terms" className="text-buddy-600 hover:underline cursor-pointer">
                             Terms and Conditions
                           </Link>
                         </FormLabel>
@@ -232,7 +226,7 @@ const SignUp = () => {
                 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 bg-buddy-500 hover:bg-buddy-600 transition-all duration-200 mt-6 flex items-center justify-center gap-2 text-base font-medium"
+                  className="w-full h-12 bg-buddy-600 hover:bg-buddy-700 transition-all duration-200 mt-6 flex items-center justify-center gap-2 text-base font-medium"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? "Creating Account..." : "Create Account"}
@@ -246,8 +240,16 @@ const SignUp = () => {
         <div className="text-center mt-8">
           <p className="text-gray-600">
             Already have an account?{" "}
-            <Link to="/signin" className="text-buddy-500 hover:text-buddy-600 font-medium">
+            <Link to="/signin" className="text-buddy-600 hover:text-buddy-700 font-medium">
               Sign in
+            </Link>
+          </p>
+          <p className="mt-2">
+            <Link
+              to="/privacy-policy"
+              className="inline-flex h-11 items-center text-[15px] text-gray-600 underline hover:text-gray-900"
+            >
+              Privacy Policy
             </Link>
           </p>
         </div>

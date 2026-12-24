@@ -4,11 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, MapPin, Bell, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import InlineRSVPForm from "@/components/events/InlineRSVPForm";
-import { Badge } from "@/components/ui/badge";
 import QRCodeDisplay from "@/components/events/QRCodeDisplay";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +16,6 @@ interface Event {
   description: string;
   event_date: string | null;
   location?: string;
-  gradient?: string;
   badge?: string;
   webinar_video_url?: string;
 }
@@ -201,12 +198,6 @@ const AnnouncementsCarousel = () => {
     setExistingRegistration(registration);
   };
 
-  const handleLearnMoreClick = (event: Event) => {
-    if (event.webinar_video_url) {
-      window.open(event.webinar_video_url, "_blank");
-    }
-  };
-
   const handleRSVPSuccess = async () => {
     if (selectedEvent) {
       const reg = await checkExistingRegistration(selectedEvent.id);
@@ -221,130 +212,81 @@ const AnnouncementsCarousel = () => {
     }
   };
 
-  if (loadingEvents) {
-    return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (events.length === 0) return null;
+  if (loadingEvents || events.length === 0) return null;
 
   return (
-    <section className="p-6 rounded-xl bg-white shadow-sm">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-6 space-y-2">
-          <Badge variant="secondary" className="mb-2 bg-buddy-100 text-buddy-700 border border-buddy-200">
-            <Bell className="h-3 w-3 mr-1" />
-            What's New
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold">Latest Updates & Events</h2>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Stay informed about upcoming events and new features
-          </p>
-        </div>
+    <section aria-labelledby="events" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+      <h2 id="events" className="text-lg font-semibold text-gray-900">
+        Events and updates
+      </h2>
 
-        {/* Embla Carousel */}
-        <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex">
-            {events.map((event) => (
-              <div key={event.id} className="flex-[0_0_100%] min-w-0 px-2">
-                <Card className="overflow-hidden border border-buddy-100 bg-gradient-to-br from-white to-buddy-50/30 hover:shadow-lg transition-shadow">
-                  <CardContent className={`p-6 ${event.gradient || ""}`}>
-                    <div className="space-y-4">
-                      <div className="space-y-3">
-                        {event.badge && (
-                          <Badge variant="secondary" className="text-xs bg-buddy-100 text-buddy-700 border-buddy-200">
-                            {event.badge}
-                          </Badge>
-                        )}
-                        <h3 className="text-xl sm:text-2xl font-bold">{event.title}</h3>
-                        <p className="text-sm sm:text-base text-muted-foreground">{event.description}</p>
-                      </div>
-
-                      <div className="space-y-3">
-                        {loadingStatuses ? (
-                          <Button
-                            disabled
-                            className="w-full h-14 text-base bg-buddy-500 hover:bg-buddy-600"
-                            size="lg"
-                          >
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Loading...
-                          </Button>
-                        ) : registrationStatuses[event.id] ? (
-                          <Button
-                            onClick={() => handleShowQRCode(event, registrationStatuses[event.id]!)}
-                            className="w-full h-14 text-base bg-green-600 hover:bg-green-700"
-                            size="lg"
-                          >
-                            Show QR Code
-                          </Button>
-                        ) : (
-                          <Button
-                            onClick={() => handleRegisterClick(event)}
-                            className="w-full h-14 text-base bg-buddy-500 hover:bg-buddy-600"
-                            size="lg"
-                          >
-                            {event.webinar_video_url ? "Watch Now" : "Register Now"}
-                          </Button>
-                        )}
-
-                        {event.webinar_video_url && (
-                          <Button
-                            variant="outline"
-                            onClick={() => handleLearnMoreClick(event)}
-                            className="w-full h-14 text-base border-buddy-300 text-buddy-700 hover:bg-buddy-50"
-                            size="lg"
-                          >
-                            Learn More
-                          </Button>
-                        )}
-                      </div>
-
-                      <div className="space-y-2 text-sm text-muted-foreground pt-2">
-                        {event.event_date && (
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4" />
-                            <span>{format(new Date(event.event_date), "PPP")}</span>
-                          </div>
-                        )}
-                        {event.location && (
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{event.location}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Dot Indicators */}
-        {events.length > 1 && (
-          <div className="flex justify-center gap-2 mt-6">
-            {scrollSnaps.map((_, index) => (
-              <button
-                key={index}
-                className={cn(
-                  "h-2 rounded-full transition-all",
-                  index === selectedIndex 
-                    ? "w-8 bg-buddy-500" 
-                    : "w-2 bg-buddy-200 hover:bg-buddy-300"
+      <div className="mt-3 overflow-hidden" ref={emblaRef}>
+        <div className="-ml-4 flex">
+          {events.map((event) => {
+            const registration = registrationStatuses[event.id];
+            return (
+              <article key={event.id} className="flex min-w-0 flex-[0_0_100%] flex-col pl-4">
+                {event.badge && <p className="text-sm font-medium text-buddy-700">{event.badge}</p>}
+                <h3 className="text-[17px] font-semibold text-gray-900">{event.title}</h3>
+                <p className="mt-1 text-[15px] leading-6 text-gray-600">{event.description}</p>
+                {(event.event_date || event.location) && (
+                  <div className="mt-3 space-y-1.5 text-[15px] text-gray-600">
+                    {event.event_date && (
+                      <p className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {format(new Date(event.event_date), "PPP")}
+                      </p>
+                    )}
+                    {event.location && (
+                      <p className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {event.location}
+                      </p>
+                    )}
+                  </div>
                 )}
-                onClick={() => emblaApi?.scrollTo(index)}
-                aria-label={`Go to event ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
+                <Button
+                  variant="outline"
+                  className="mt-4 h-11 border-gray-300 text-[15px]"
+                  disabled={loadingStatuses}
+                  onClick={() =>
+                    registration ? handleShowQRCode(event, registration) : handleRegisterClick(event)
+                  }
+                >
+                  {loadingStatuses
+                    ? "Loading..."
+                    : registration
+                      ? "Show QR code"
+                      : event.webinar_video_url
+                        ? "Watch"
+                        : "Register"}
+                </Button>
+              </article>
+            );
+          })}
+        </div>
       </div>
+
+      {events.length > 1 && (
+        <div className="-mb-3 mt-1 flex justify-center">
+          {scrollSnaps.map((_, index) => (
+            <button
+              key={index}
+              className="flex h-11 w-8 items-center justify-center"
+              onClick={() => emblaApi?.scrollTo(index)}
+              aria-label={`Go to event ${index + 1}`}
+              aria-current={index === selectedIndex}
+            >
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  index === selectedIndex ? "bg-buddy-600" : "bg-gray-300"
+                )}
+              />
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* RSVP / QR Modal */}
       <Dialog open={!!selectedEvent} onOpenChange={(open) => !open && setSelectedEvent(null)}>

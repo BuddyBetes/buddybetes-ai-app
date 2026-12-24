@@ -1,13 +1,13 @@
 
 import React, { useState } from 'react';
 import Layout from '../components/Layout';
-import AppHeader from '@/components/AppHeader';
+import PageTitle from '@/components/PageTitle';
+import { SettingsLink, SettingsList } from '@/components/profile/SettingsList';
 import ProfileHeader from '@/components/profile/ProfileHeader';
-import AIPreferences from '@/components/profile/AIPreferences';
 import HealthData from '@/components/profile/HealthData';
 import PDFExport from '@/components/profile/PDFExport';
 import { Button } from '@/components/ui/button';
-import { LogOut, Crown } from 'lucide-react';
+import { Crown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useNavigate } from 'react-router-dom';
@@ -34,8 +34,8 @@ const Profile = () => {
 
   return (
     <Layout>
-      <AppHeader />
-      <div className="space-y-6 pb-28">
+      <div className="mx-auto max-w-2xl space-y-6 pb-28 pt-4">
+        <PageTitle>Profile</PageTitle>
         <ProfileHeader />
         
         {/* Payment status, for people who paid and are waiting for approval */}
@@ -89,23 +89,20 @@ const Profile = () => {
           </div>
         )}
         
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
-          <AIPreferences />
-          <HealthData />
-        </div>
+        <HealthData />
 
-        {/* Export to PDF Button */}
-        <PDFExport />
+        <SettingsList>
+          <PDFExport />
+          <SettingsLink to="/settings">Settings</SettingsLink>
+        </SettingsList>
 
-        {/* Logout Button */}
-        <Button 
+        <Button
           onClick={handleLogout}
-          variant="destructive"
-          className="w-full h-12 text-white"
+          variant="outline"
+          className="h-12 w-full border-gray-300 text-base"
           disabled={isLoggingOut}
         >
-          <LogOut className="mr-2 h-4 w-4" />
-          {isLoggingOut ? 'Logging out...' : 'Log Out'}
+          {isLoggingOut ? 'Logging out...' : 'Log out'}
         </Button>
       </div>
     </Layout>

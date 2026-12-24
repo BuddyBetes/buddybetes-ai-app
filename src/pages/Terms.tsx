@@ -1,21 +1,28 @@
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const Terms = () => {
+  const navigate = useNavigate();
+  const { key } = useLocation();
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8F8F8] p-4">
       <div className="mx-auto w-full max-w-3xl">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <div className="flex items-center mb-6">
-            <Link to="/">
-              <Button variant="ghost" size="icon" className="mr-2">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Back"
+              className="mr-2 h-11 w-11"
+              onClick={() => (key === 'default' ? navigate('/') : navigate(-1))}
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </Button>
             <h1 className="text-2xl font-semibold">Terms of Service</h1>
           </div>
           
@@ -42,7 +49,7 @@ const Terms = () => {
               <p>You retain all rights to the health data and other content you submit to BuddyBetes. By submitting content, you grant us a worldwide, royalty-free license to use, reproduce, modify, and distribute your content solely for the purpose of providing our services.</p>
               
               <h2 className="text-xl font-medium mt-6">6. Privacy Policy</h2>
-              <p>Our Privacy Policy explains how we collect, use, and protect your personal information. By using BuddyBetes, you consent to the data practices described in our Privacy Policy.</p>
+              <p>Our Privacy Policy explains how we collect, use, and protect your personal information. By using BuddyBetes, you consent to the data practices described in our <Link to="/privacy-policy" className="text-buddy-600 underline">Privacy Policy</Link>.</p>
               
               <h2 className="text-xl font-medium mt-6">7. Intellectual Property</h2>
               <p>BuddyBetes and its original content, features, and functionality are owned by us and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.</p>

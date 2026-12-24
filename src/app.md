@@ -62,7 +62,7 @@ src/
 │   ├── events/               # RSVP forms, QR display, QR scanner, registration list
 │   ├── food/                 # camera capture, analysis result, item editing
 │   ├── glucose/              # glucometer capture + scan modal
-│   ├── form/                 # individual log-form fields
+│   ├── PageTitle.tsx, SegmentedControl.tsx, AdaptiveSheetContent.tsx  # shared page pieces
 │   ├── log/, insights/, profile/, payment/, paywall/, subscription/
 ├── context/                  # React contexts (see §5)
 ├── hooks/                    # data + UI hooks (see §6)
@@ -92,6 +92,7 @@ Single source of truth for navigation. Three categories:
 | `/confirm` | `auth/EmailConfirmed` | email confirmation landing |
 | `/reset-password` | `auth/ResetPassword` | |
 | `/terms` | `Terms` | |
+| `/privacy-policy` | `PrivacyPolicy` | public; same text as the landing page policy |
 | `/event/:eventId` | `Event` | public event page + RSVP |
 
 **Protected** (`renderProtectedRoute` = `ProtectedRoute` → `GlucoseUnitProvider` → `SubscriptionProvider` → `PageTransition`)
@@ -154,7 +155,7 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 ## 7. Feature flows
 
-**Logging a reading** — `pages/AddLog.tsx` → `components/LogForm.tsx` (fields in `components/form/*`) → `useLogAPI.addLog` → `glucose_logs`. Photo path: `components/glucose/GlucometerScanModal` → `glucometer-ocr` edge function → prefilled value. Voice path: `services/voiceParsingService` → `parse-voice-input`.
+**Logging a reading** — `pages/AddLog.tsx` → `components/log/LogForm.tsx` (fields in `components/log/LogFields.tsx`, shared with `LogEditForm.tsx`) → `useLogAPI.addLog` → `glucose_logs`. Photo path: `components/glucose/GlucometerScanModal` → `glucometer-ocr` edge function → prefilled value. Voice path: `services/voiceParsingService` → `parse-voice-input`.
 
 **Assistant** — `pages/Assistant.tsx` → `useAssistant`. Text mode and voice mode share message state. Messages persist to `assistant_conversations` / `assistant_messages`. Speech in: `speech-to-text`. Speech out: `text-to-speech` (returns base64 audio **plus a `mimeType`** — always use the returned MIME type, never assume MP3). Voice is hands-free: `public/voice-capture-worklet.js` streams mic samples to `services/speech/speechDetector.ts`, which ends the user's turn after a 1 second pause. Timing and loudness limits are constants at the top of that file. Glucose-logging intents are detected before falling through to `glucose-assistant`.
 
@@ -170,7 +171,7 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 ## 8. Conventions
 
-- **Colors come from tokens.** Brand primary is `#208687` (exposed as `--buddy-500`, with `--buddy-600` / `--buddy-700`). Use Tailwind semantic classes and the `buddy-*` scale from `tailwind.config.ts`. Do not hardcode `text-white`, `bg-black` or arbitrary hex values in components.
+- **Colors come from tokens.** Brand color is `#208687` (exposed as `--buddy-500`; use `--primary`, which is `buddy-600`, behind white text, with `--buddy-600` / `--buddy-700`). Use Tailwind semantic classes and the `buddy-*` scale from `tailwind.config.ts`. Do not hardcode `text-white`, `bg-black` or arbitrary hex values in components.
 - **Cards**: `rounded-xl shadow-sm` containers.
 - **Mobile-first is mandatory**, including every admin page. Design for ~360px width first, then add `sm:` / `md:` / `lg:`. Admin tables need horizontal scroll or card fallbacks on small screens.
 - **Safe areas**: `--safe-area-*` CSS variables exist for iOS PWA insets.

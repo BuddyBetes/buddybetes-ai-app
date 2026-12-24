@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { User, MessageSquare, ChevronsUpDown, Clock, Settings, LogOut } from 'lucide-react';
+import { User, Settings, LogOut } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,7 +84,7 @@ const ProfileMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
+        <Button variant="ghost" aria-label="Account" className="relative h-11 w-11 rounded-full p-0">
           <Avatar className="h-9 w-9">
             <AvatarImage src="" alt="Profile" />
             <AvatarFallback className="bg-buddy-100 text-buddy-800 text-sm">
@@ -95,31 +95,18 @@ const ProfileMenu = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel>
-          My Account
+          My account
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleNavigate('/profile')}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleNavigate('/profile')}>
           <User className="mr-2 h-4 w-4" />
           <span>Profile</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleNavigate('/assistant')}>
-          <MessageSquare className="mr-2 h-4 w-4" />
-          <span>Assistant</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleNavigate('/logs')}>
-          <Clock className="mr-2 h-4 w-4" />
-          <span>Logs</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleNavigate('/dashboard')}>
-          <ChevronsUpDown className="mr-2 h-4 w-4" />
-          <span>Dashboard</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleNavigate('/settings')}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={() => handleNavigate('/settings')}>
           <Settings className="mr-2 h-4 w-4" />
           <span>Settings</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleSignOut}>
+        <DropdownMenuItem className="min-h-11 text-[15px]" onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>

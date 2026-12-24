@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useLogContext } from '@/context/LogContext';
-import { useToast } from '@/hooks/use-toast';
 
 interface GlucoseStats {
   average: number;
@@ -31,12 +30,13 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
   const [stats, setStats] = useState<GlucoseStats | null>(null);
   const [analysis, setAnalysis] = useState<InsightAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const { getGlucoseLogsOnly, logs } = useLogContext();
-  const { toast } = useToast();
 
   const fetchInsights = useCallback(async () => {
     try {
       setIsLoading(true);
+      setHasError(false);
       
       // Get data count based on time range - for longer periods, get more data for context
       const dataCount = timeRange === '6m' ? 180 : timeRange === '3m' ? 90 : 30;
@@ -88,11 +88,7 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
 
       if (error) {
         console.error('Error fetching glucose insights:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load AI insights. Please try again later.",
-          variant: "destructive"
-        });
+        setHasError(true);
         setInsights([]);
         setStats(null);
         setAnalysis(null);
@@ -116,13 +112,14 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
       }
     } catch (err) {
       console.error('Error in useGlucoseInsights:', err);
+      setHasError(true);
       setInsights([]);
       setStats(null);
       setAnalysis(null);
     } finally {
       setIsLoading(false);
     }
-  }, [getGlucoseLogsOnly, logs, toast, timeRange]);
+  }, [getGlucoseLogsOnly, logs, timeRange]);
 
   useEffect(() => {
     fetchInsights();
@@ -133,6 +130,7 @@ export const useGlucoseInsights = (timeRange: '24h' | '7d' | '30d' | '3m' | '6m'
     stats,
     analysis,
     isLoading,
+    hasError,
     refreshInsights: fetchInsights 
   };
 };

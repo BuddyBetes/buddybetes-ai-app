@@ -5,6 +5,9 @@ import { useToast } from '@/hooks/use-toast';
 import { GlucoseLog } from '@/types/logs';
 import { useLogUtils } from './useLogUtils';
 
+const newestFirst = (logs: GlucoseLog[]) =>
+  [...logs].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+
 export const useLogAPI = () => {
   const [logs, setLogs] = useState<GlucoseLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -76,14 +79,15 @@ export const useLogAPI = () => {
     }
   }, [user, toast]);
 
-  const addLog = async (log: Omit<GlucoseLog, 'id'>) => {
+  /** Resolves to true once the log is saved. */
+  const addLog = async (log: Omit<GlucoseLog, 'id'>): Promise<boolean> => {
     if (!user) {
       toast({
         title: "Authentication required",
         description: "Please sign in to add logs",
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     try {
@@ -119,6 +123,7 @@ export const useLogAPI = () => {
           description: error.message,
           variant: "destructive",
         });
+        return false;
       } else if (data) {
         const newLog: GlucoseLog = {
           id: data.id,
@@ -136,14 +141,13 @@ export const useLogAPI = () => {
           notes: data.notes
         };
         
-        setLogs(prev => [newLog, ...prev]);
+        setLogs(prev => newestFirst([newLog, ...prev]));
         console.log('Log added successfully:', newLog);
         
-        toast({
-          title: "Log added successfully",
-          description: log.glucoseLevel ? `Glucose level: ${log.glucoseLevel} added to your logs` : `Food log added successfully`,
-        });
+        toast({ title: "Log added" });
+        return true;
       }
+      return false;
     } catch (error) {
       console.error('Error adding log:', error);
       toast({
@@ -151,6 +155,7 @@ export const useLogAPI = () => {
         description: "An unexpected error occurred",
         variant: "destructive",
       });
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -219,7 +224,7 @@ export const useLogAPI = () => {
           notes: data.notes
         };
         
-        setLogs(prev => prev.map(item => item.id === updatedLog.id ? updatedLog : item));
+        setLogs(prev => newestFirst(prev.map(item => item.id === updatedLog.id ? updatedLog : item)));
         
         toast({ title: "Log updated" });
         return true;

@@ -21,7 +21,7 @@ const LogsEmptyState: React.FC<LogsEmptyStateProps> = ({ onClearFilters }) => {
           : 'Add a glucose reading, meal, medication or workout and it will show up here.'}
       </p>
       <Button
-        className="mt-5 h-11 bg-buddy-500 px-5 text-white hover:bg-buddy-600"
+        className="mt-5 h-11 bg-buddy-600 px-5 text-white hover:bg-buddy-700"
         onClick={onClearFilters ?? (() => navigate('/add-log'))}
       >
         {onClearFilters ? 'Clear filters' : 'Add a log'}

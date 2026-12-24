@@ -276,7 +276,7 @@ const EmailCampaigns = () => {
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Email Campaigns</h1>
           <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage promotional email campaigns</p>
         </div>
-        <Button onClick={() => setShowCreateDialog(true)} className="w-full sm:w-auto bg-buddy-500 hover:bg-buddy-600">
+        <Button onClick={() => setShowCreateDialog(true)} className="w-full sm:w-auto bg-buddy-600 hover:bg-buddy-700">
           <Mail className="h-4 w-4 mr-2" />
           New Campaign
         </Button>
@@ -420,7 +420,7 @@ const EmailCampaigns = () => {
             <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={handleCreateCampaign} disabled={creating} className="bg-buddy-500 hover:bg-buddy-600">
+            <Button onClick={handleCreateCampaign} disabled={creating} className="bg-buddy-600 hover:bg-buddy-700">
               {creating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Create Campaign
             </Button>
@@ -517,7 +517,7 @@ const EmailCampaigns = () => {
             <AlertDialogAction
               onClick={handleSendCampaign}
               disabled={sending}
-              className="bg-buddy-500 hover:bg-buddy-600"
+              className="bg-buddy-600 hover:bg-buddy-700"
             >
               {sending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Send Campaign

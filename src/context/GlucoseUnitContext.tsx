@@ -93,7 +93,7 @@ export const GlucoseUnitProvider: React.FC<GlucoseUnitProviderProps> = ({ childr
           setGlucoseUnitState(unit);
           return;
         }
-        console.error('Error updating glucose unit preference:', error);
+        throw error;
       } else {
         // Update localStorage and state
         localStorage.setItem('glucoseUnit', unit);
@@ -101,6 +101,7 @@ export const GlucoseUnitProvider: React.FC<GlucoseUnitProviderProps> = ({ childr
       }
     } catch (error) {
       console.error('Error updating glucose unit preference:', error);
+      throw error; // so the screen can say it didn't save
     }
   };
 

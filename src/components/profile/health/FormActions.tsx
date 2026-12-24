@@ -10,18 +10,18 @@ interface FormActionsProps {
 
 const FormActions: React.FC<FormActionsProps> = ({ onCancel, loading }) => {
   return (
-    <div className="flex justify-end space-x-2 pt-4 mb-10">
-      <Button variant="outline" onClick={onCancel} disabled={loading}>
+    <div className="grid grid-cols-2 gap-3 pt-3">
+      <Button type="button" variant="outline" className="h-11" onClick={onCancel} disabled={loading}>
         Cancel
       </Button>
-      <Button type="submit" disabled={loading}>
+      <Button type="submit" className="h-11" disabled={loading}>
         {loading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Saving...
           </>
         ) : (
-          'Save Changes'
+          'Save'
         )}
       </Button>
     </div>

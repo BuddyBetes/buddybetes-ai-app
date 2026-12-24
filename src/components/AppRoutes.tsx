@@ -20,6 +20,7 @@ import Event from '@/pages/Event';
 import Settings from '@/pages/settings/Settings';
 import Privacy from '@/pages/settings/Privacy';
 import Terms from '@/pages/Terms';
+import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import Subscription from '@/pages/Subscription';
 import { PAYMENTS_ENABLED } from '@/lib/features';
 import PaymentSuccess from '@/pages/PaymentSuccess';
@@ -75,6 +76,7 @@ const AppRoutes: React.FC = () => {
         }
       />
       <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       
       {/* Admin Routes */}
       <Route path="/admin" element={<AdminAuth />} />

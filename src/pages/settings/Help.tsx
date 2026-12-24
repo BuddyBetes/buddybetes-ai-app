@@ -1,7 +1,6 @@
 
 import React from 'react';
 import Layout from '../../components/Layout';
-import AppHeader from '@/components/AppHeader';
 import { ArrowLeft, HelpCircle, Mail, MessageCircle, FileText, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -40,7 +39,6 @@ const Help = () => {
   
   return (
     <Layout title="Help">
-      <AppHeader />
       <div className="pt-4 pb-28">
         <div className="flex items-center mb-6">
           <Button 

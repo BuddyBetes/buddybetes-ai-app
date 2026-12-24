@@ -10,13 +10,28 @@ All notable changes to this project will be documented in this file.
 - Newsletter checkbox hidden during onboarding
 - Logs page redesigned: one compact list per day, readings marked Low, In range or High, a filter sheet, and details that show every recorded value
 - Medication and exercise can be edited on an existing log
+- Turning off "Share usage data" now also stops Google Analytics in the app
 - Payments turned off with `PAYMENTS_ENABLED` in `src/lib/features.ts`: no paywall, upgrade card or subscription page, and AI insights are open to everyone
+- Dashboard leads with the latest glucose reading, its day and time, and a 7-day average; the last meal is listed below it, and events moved to the end
+- Glucose chart uses a real time axis, straight lines between readings, a shaded 70 to 180 mg/dL band, and every reading in the chosen range
+- Add log opens straight to one form with scan buttons above it, and the date and time can be changed
+- Profile shows health data as a list and links to Settings; the Tagalog switch moved to Settings
+- Buttons, switches and focus rings use the brand teal, dark enough for white text
+- Privacy Policy page at `/privacy-policy`, linked from sign-up, Privacy settings, the terms and the account deletion page
+
+### Removed
+- Settings that were never connected: theme, language, push notifications, sound effects, weight unit, personalized content, and the "Download My Data" button
+
 
 ### Fixed
 - Logs are grouped by the local day instead of the UTC day
 - Glucose filters no longer let through logs without a reading, and the end date of a custom range is included
 - Editing a log no longer adds "Before meal" on its own, and clearing a field now saves
-- A failed save keeps the edit form open
+- A failed save keeps the add or edit form open
+- New logs are no longer tagged "Before meal" unless someone picks it
+- Cancel on the health data form no longer saves the changes, and saved changes show right away
+- "Change password" and the usage data switch on the Privacy page now work
+- Tab bar, icon buttons and message close buttons have names for screen readers and keyboards
 
 ### Added
 - Initial application setup with Supabase authentication

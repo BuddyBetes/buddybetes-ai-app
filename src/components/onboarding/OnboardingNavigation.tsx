@@ -41,7 +41,7 @@ const OnboardingNavigation: React.FC<OnboardingNavigationProps> = ({
       {currentStep < totalSteps - 1 ? (
         <Button
           onClick={handleNext}
-          className="h-12 px-6 bg-buddy-500 hover:bg-buddy-600 rounded-full flex items-center gap-2 shadow-md shadow-buddy-100/50 transition-all"
+          className="h-12 px-6 bg-buddy-600 hover:bg-buddy-700 rounded-full flex items-center gap-2 shadow-md shadow-buddy-100/50 transition-all"
         >
           Next
           <ChevronRight className="h-4 w-4" />
@@ -49,7 +49,7 @@ const OnboardingNavigation: React.FC<OnboardingNavigationProps> = ({
       ) : (
         <Button
           onClick={handleSubmit}
-          className="h-12 px-6 bg-buddy-500 hover:bg-buddy-600 rounded-full flex items-center gap-2 shadow-md shadow-buddy-100/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-12 px-6 bg-buddy-600 hover:bg-buddy-700 rounded-full flex items-center gap-2 shadow-md shadow-buddy-100/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={loading}
         >
           {loading ? (

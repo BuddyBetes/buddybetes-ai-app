@@ -111,7 +111,7 @@ const FoodAnalysisResult: React.FC<FoodAnalysisResultProps> = ({
         <Button variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button onClick={() => onSave(editedItems)} className="bg-buddy-500 hover:bg-buddy-600">
+        <Button onClick={() => onSave(editedItems)} className="bg-buddy-600 hover:bg-buddy-700">
           Log Food
         </Button>
       </CardFooter>

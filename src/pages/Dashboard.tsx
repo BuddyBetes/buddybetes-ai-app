@@ -1,12 +1,8 @@
-
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React from 'react';
 import Layout from '../components/Layout';
+import PageTitle from '@/components/PageTitle';
 import { useLogContext } from '../context/LogContext';
-import AppHeader from '@/components/AppHeader';
 import { useGlucoseInsights } from '@/hooks/useGlucoseInsights';
-import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
-import { convertGlucoseValue } from '@/utils/glucoseUtils';
 import DashboardStats from '@/components/dashboard/DashboardStats';
 import GlucoseChartSection from '@/components/dashboard/GlucoseChartSection';
 import InsightsSection from '@/components/dashboard/InsightsSection';
@@ -14,54 +10,18 @@ import PaywallWrapper from '@/components/paywall/PaywallWrapper';
 import AnnouncementsCarousel from '@/components/dashboard/AnnouncementsCarousel';
 
 const Dashboard = () => {
-  const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | '3m' | '6m'>('7d');
-  const { getGlucoseLogsOnly, getLogsForToday, getAverageGlucose, logs } = useLogContext();
-  const { glucoseUnit } = useGlucoseUnit();
-  
-  // Get more data for longer time ranges
-  const dataCount = timeRange === '6m' ? 180 : timeRange === '3m' ? 90 : 30;
-  const glucoseLogs = getGlucoseLogsOnly(dataCount);
-  
-  const { insights, stats, isLoading, refreshInsights } = useGlucoseInsights(timeRange);
-  const navigate = useNavigate();
-
-  const lastReading = glucoseLogs[0]?.glucoseLevel || 0;
-  const displayLastReading = lastReading > 0 ? 
-    (glucoseUnit === 'mg/dL' ? 
-      lastReading : 
-      convertGlucoseValue(lastReading, 'mg/dL', 'mmol/L')
-    ) : 0;
-  
-  const isInRange = lastReading >= 70 && lastReading <= 180;
-  
-  const logsToday = getLogsForToday().length;
-  
-  const averageGlucose = stats?.average || getAverageGlucose();
-  const displayAverage = glucoseUnit === 'mg/dL' ? 
-    averageGlucose : 
-    convertGlucoseValue(averageGlucose, 'mg/dL', 'mmol/L');
-  
-  const lastFoodEntry = [...logs].sort((a, b) => 
-    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-  ).find(log => log.food && log.food.trim().length > 0);
+  const { getGlucoseLogsOnly, getLogsForToday, logs, isLoading: logsLoading } = useLogContext();
+  const { insights, isLoading, hasError, refreshInsights } = useGlucoseInsights();
+  const glucoseLogs = getGlucoseLogsOnly(logs.length);
 
   return (
     <Layout>
-      <AppHeader />
-      <div className="space-y-5 pb-20 pt-6">
-        <DashboardStats
-          lastFoodEntry={lastFoodEntry}
-          lastReading={lastReading}
-          displayLastReading={displayLastReading}
-          isInRange={isInRange}
-          glucoseLogs={glucoseLogs}
-          displayAverage={displayAverage}
-          logsToday={logsToday}
-        />
+      <div className="mx-auto max-w-2xl space-y-5 pb-28 pt-4">
+        <PageTitle>Dashboard</PageTitle>
 
-        <AnnouncementsCarousel />
+        <DashboardStats logs={logs} isLoading={logsLoading} logsToday={getLogsForToday().length} />
 
-        <GlucoseChartSection glucoseLogs={glucoseLogs} />
+        {glucoseLogs.length > 0 && <GlucoseChartSection glucoseLogs={glucoseLogs} />}
 
         <PaywallWrapper
           feature="ai_insights"
@@ -69,11 +29,15 @@ const Dashboard = () => {
           description="Get personalized diabetes insights powered by AI"
         >
           <InsightsSection
-            allInsights={insights}
-            isLoading={isLoading}
-            refreshInsights={refreshInsights}
+            insights={insights}
+            hasReadings={glucoseLogs.length > 0}
+            isLoading={isLoading || logsLoading}
+            hasError={hasError}
+            onRefresh={refreshInsights}
           />
         </PaywallWrapper>
+
+        <AnnouncementsCarousel />
       </div>
     </Layout>
   );

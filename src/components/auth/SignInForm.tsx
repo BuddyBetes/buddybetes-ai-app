@@ -154,7 +154,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
                       <FormLabel className="text-gray-700 font-medium">Password</FormLabel>
                       <button 
                         type="button"
-                        className="text-sm text-buddy-500 hover:text-buddy-600 font-medium"
+                        className="text-sm text-buddy-600 hover:text-buddy-700 font-medium"
                         onClick={onForgotPassword}
                       >
                         Forgot password?
@@ -166,14 +166,14 @@ const SignInForm: React.FC<SignInFormProps> = ({
                           type={showPassword ? "text" : "password"}
                           placeholder="••••••••" 
                           {...field} 
-                          className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-10"
+                          className="h-12 text-base border-gray-200 focus:border-buddy-500 pr-12"
                         />
                       </FormControl>
                       <button
                         type="button"
                         onClick={togglePasswordVisibility}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                        tabIndex={-1}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-gray-600 hover:text-gray-700"
                       >
                         {showPassword ? (
                           <EyeOff className="h-5 w-5" />
@@ -189,7 +189,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
               
               <Button 
                 type="submit" 
-                className="w-full h-12 bg-buddy-500 hover:bg-buddy-600 transition-all duration-200 mt-6 flex items-center justify-center gap-2 text-base font-medium"
+                className="w-full h-12 bg-buddy-600 hover:bg-buddy-700 transition-all duration-200 mt-6 flex items-center justify-center gap-2 text-base font-medium"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? "Signing in..." : "Sign In"} 
@@ -203,7 +203,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
       <div className="text-center mt-8">
         <p className="text-gray-600">
           Don't have an account?{" "}
-          <Link to="/signup" className="text-buddy-500 hover:text-buddy-600 font-medium">
+          <Link to="/signup" className="text-buddy-600 hover:text-buddy-700 font-medium">
             Create an account
           </Link>
         </p>
