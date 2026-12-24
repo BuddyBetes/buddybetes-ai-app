@@ -1,14 +1,15 @@
-
 import { parseVoiceInput } from '@/services/voiceParsingService';
 import { useLogContext } from '@/context/LogContext';
-import { useToast } from '@/hooks/use-toast';
 import { Message } from '@/types';
 
 export const useDirectGlucoseLogging = () => {
   const { addLog } = useLogContext();
-  const { toast } = useToast();
 
-  /** Logs a reading or meal if the message has one. The caller has already shown the message. */
+  /**
+   * Saves a reading or meal if the message has one, for typed and spoken messages alike.
+   * Resolves to true once the message is dealt with, so the assistant doesn't also answer it.
+   * The caller has already shown the message.
+   */
   const processGlucoseLog = async (
     message: string,
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
@@ -17,128 +18,54 @@ export const useDirectGlucoseLogging = () => {
     saveMessageToSupabase: (message: Message, conversationId: string) => Promise<void>,
     conversationId: string | null
   ): Promise<boolean> => {
-    // Use AI parsing service instead of regex
     const parsedData = await parseVoiceInput(message);
     
     if (parsedData.error) {
       console.error("Error from parsing service:", parsedData.error);
       return false;
     }
-    
-    // First check if it's a food log intent according to AI
-    if (parsedData.isFoodLog && parsedData.food) {
-      try {
-        await addLog({
-          timestamp: new Date(),
-          glucoseLevel: parsedData.glucoseLevel || undefined, // Allow including glucose level in food entries
-          food: parsedData.food,
-          mealContext: parsedData.mealContext || "after",
-          notes: parsedData.notes || ""
-        });
-        
-        const confirmMessage = `Added food entry: ${parsedData.food}${
-          parsedData.glucoseLevel ? ` with glucose reading of ${parsedData.glucoseLevel} mg/dL.` : '.'
-        }`;
-        
-        const assistantMessage: Message = { 
-          text: confirmMessage, 
-          type: 'assistant',
-          timestamp: Date.now(),
-          isNew: true
-        };
-        
-        setMessages(prev => [...prev, assistantMessage]);
-        
-        if (conversationId) {
-          void saveMessageToSupabase(assistantMessage, conversationId);
-        }
-        
-        if (currentMode === 'voice' && playResponseAudio) {
-          await playResponseAudio(confirmMessage);
-        }
-        
-        toast({
-          title: "Food Logged",
-          description: `Food entry "${parsedData.food}" added successfully.`,
-          duration: 3000
-        });
-        
-        return true;
-      } catch (error) {
-        console.error("Error adding food log:", error);
-        return false;
-      }
+
+    const { food, mealContext, notes } = parsedData;
+    const glucoseLevel = parsedData.glucoseLevel || undefined;
+    const hasReading = parsedData.isGlucoseLog && !!glucoseLevel;
+    const hasMeal = parsedData.isFoodLog && !!food;
+    if (!hasReading && !hasMeal) return false;
+
+    // Save first. A reading must never wait on a follow-up question.
+    const saved = await addLog({
+      timestamp: new Date(),
+      glucoseLevel,
+      food: food || "",
+      // Don't guess the meal timing of a reading that came without a meal
+      mealContext: mealContext || (food ? "after" : undefined),
+      notes: notes || ""
+    });
+
+    const what = [glucoseLevel && `${glucoseLevel} mg/dL`, food].filter(Boolean).join(' with ');
+    let reply = `Added ${what} to your log.`;
+    if (!saved) {
+      reply = `I couldn't save ${what}. Check your connection and try again.`;
+    } else if (!food && mealContext !== 'fasting') {
+      reply += " If you ate something, tell me and I'll add that too.";
     }
-    // Then check if it's a glucose log intent (secondary priority)
-    else if (parsedData.isGlucoseLog && parsedData.glucoseLevel) {
-      try {
-        // Ask for food if no food is provided with glucose level
-        if (!parsedData.food) {
-          const askForFoodMessage: Message = {
-            text: `I've detected a glucose reading of ${parsedData.glucoseLevel} mg/dL. What food did you eat with this reading?`,
-            type: 'assistant',
-            timestamp: Date.now(),
-            isNew: true
-          };
-          
-          setMessages(prev => [...prev, askForFoodMessage]);
-          
-          if (conversationId) {
-            void saveMessageToSupabase(askForFoodMessage, conversationId);
-          }
-          
-          if (currentMode === 'voice' && playResponseAudio) {
-            await playResponseAudio(askForFoodMessage.text);
-          }
-          
-          return true;
-        }
-        
-        await addLog({
-          timestamp: new Date(),
-          glucoseLevel: parsedData.glucoseLevel,
-          food: parsedData.food || "",
-          mealContext: parsedData.mealContext || "after",
-          notes: parsedData.notes || ""
-        });
-        
-        const confirmMessage = `Added ${parsedData.glucoseLevel} mg/dL to your log.${
-          parsedData.mealContext ? ` Context: ${parsedData.mealContext} meal.` : ''
-        }${
-          parsedData.food ? ` Food: ${parsedData.food}.` : ''
-        }`;
-        
-        const assistantMessage: Message = { 
-          text: confirmMessage, 
-          type: 'assistant',
-          timestamp: Date.now(),
-          isNew: true
-        };
-        
-        setMessages(prev => [...prev, assistantMessage]);
-        
-        if (conversationId) {
-          void saveMessageToSupabase(assistantMessage, conversationId);
-        }
-        
-        if (currentMode === 'voice' && playResponseAudio) {
-          await playResponseAudio(confirmMessage);
-        }
-        
-        toast({
-          title: "Log Added",
-          description: `Glucose reading of ${parsedData.glucoseLevel} mg/dL added.`,
-          duration: 3000
-        });
-        
-        return true;
-      } catch (error) {
-        console.error("Error adding glucose log:", error);
-        return false;
-      }
+
+    const assistantMessage: Message = { 
+      text: reply, 
+      type: 'assistant',
+      timestamp: Date.now(),
+      isNew: true
+    };
+    setMessages(prev => [...prev, assistantMessage]);
+
+    if (conversationId) {
+      void saveMessageToSupabase(assistantMessage, conversationId);
     }
-    
-    return false;
+
+    if (currentMode === 'voice' && playResponseAudio) {
+      await playResponseAudio(reply);
+    }
+
+    return true;
   };
 
   return {

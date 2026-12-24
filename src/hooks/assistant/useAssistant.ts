@@ -29,30 +29,16 @@ export const useAssistant = () => {
     handleUserMessage,
     handleInputChange,
     handleSend,
-    handleSpeechResult: originalHandleSpeechResult,
+    handleSpeechResult,
     setMessages
   } = useMessageHandling(playResponseAudio, mode);
   
   const {
     logCreated,
-    askForTime,
-    processGlucoseLogIntent,
     processViewLogsNavigation,
     handleLogCreated
-  } = useGlucoseLogging(setMessages, playResponseAudio, mode);
+  } = useGlucoseLogging();
   
-  // Custom speech result handler that first checks for glucose logging intents
-  const handleSpeechResult = async (text: string) => {
-    // First check if this is a glucose logging intent
-    const result = await processGlucoseLogIntent(text);
-    
-    // If it's not a glucose log, handle it with the regular flow,
-    // which only needs to look for a log again if the first try failed
-    if (result !== 'logged') {
-      await originalHandleSpeechResult(text, result === 'not-a-log');
-    }
-  };
-
   // Handle log creation follow-up
   useEffect(() => {
     handleLogCreated();
@@ -108,8 +94,7 @@ export const useAssistant = () => {
     handleSpeechResult,
     scrollToBottom,
     setShowScrollButton,
-    logCreated,
-    askForTime
+    logCreated
   };
 };
 

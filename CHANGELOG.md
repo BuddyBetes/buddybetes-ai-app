@@ -30,6 +30,10 @@ All notable changes to this project will be documented in this file.
 
 
 ### Fixed
+- "log 120" is saved right away, typed or spoken, instead of waiting for a food or a time; before, a typed reading without a food was never saved
+- A reading spoken together with a meal keeps the reading, not only the meal
+- The assistant says so when a log could not be saved, instead of "Added"
+- Questions about a number, like "is 120 okay?", go to the assistant and are not logged
 - The assistant no longer sees meal-only logs as "undefined mg/dL" or counts them as 0 in trends
 - `glucose-assistant` no longer writes messages and glucose history to the function logs
 - Logs are grouped by the local day instead of the UTC day

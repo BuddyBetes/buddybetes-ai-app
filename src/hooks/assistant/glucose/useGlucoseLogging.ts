@@ -1,9 +1,7 @@
 
 import { useState, useEffect } from 'react';
-import { useGlucoseProcessor } from './useGlucoseProcessor';
 import { useGlucoseNavigation } from './useGlucoseNavigation';
 import { useToast } from '@/hooks/use-toast';
-import { Message } from '@/types';
 
 export const TIME_GROUPS = {
   just_now: 'Just now',
@@ -13,18 +11,9 @@ export const TIME_GROUPS = {
   older: 'Older'
 };
 
-export const useGlucoseLogging = (
-  setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
-  playResponseAudio: ((text: string) => Promise<void>) | undefined,
-  mode: 'voice' | 'text'
-) => {
+export const useGlucoseLogging = () => {
   const [logCreated, setLogCreated] = useState<boolean>(false);
   const { toast } = useToast();
-  
-  const {
-    askForTime,
-    processGlucoseLogIntent
-  } = useGlucoseProcessor(setMessages, playResponseAudio, mode);
   
   const { processViewLogsNavigation } = useGlucoseNavigation();
   
@@ -54,8 +43,6 @@ export const useGlucoseLogging = (
   
   return {
     logCreated,
-    askForTime,
-    processGlucoseLogIntent,
     processViewLogsNavigation,
     handleLogCreated
   };

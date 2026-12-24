@@ -94,17 +94,17 @@ export const useMessageHandling = (
     }
   }, [user, conversationId, isInitialized]);
   
-  const handleUserMessage = async (message: string, skipLogParsing = false) => {
+  const handleUserMessage = async (message: string) => {
     if (!message.trim() || isBusyRef.current) return;
     isBusyRef.current = true;
     try {
-      await processUserMessage(message, skipLogParsing);
+      await processUserMessage(message);
     } finally {
       isBusyRef.current = false;
     }
   };
   
-  const processUserMessage = async (message: string, skipLogParsing: boolean) => {
+  const processUserMessage = async (message: string) => {
     // In voice mode the open mic would pick this sound up
     if (currentMode !== 'voice') {
       const audio = new Audio('/message-sent.mp3');
@@ -130,7 +130,7 @@ export const useMessageHandling = (
 
     try {
       // Checking for a log takes an AI call, so skip it for greetings and plain questions
-      const isGlucoseLog = !skipLogParsing && !isClearlyNotALog(message) && await processGlucoseLog(
+      const isGlucoseLog = !isClearlyNotALog(message) && await processGlucoseLog(
         message,
         setMessages,
         playResponseAudio,
@@ -163,8 +163,8 @@ export const useMessageHandling = (
     handleUserMessage(input);
   };
   
-  const handleSpeechResult = async (text: string, skipLogParsing = false) => {
-    await handleUserMessage(text, skipLogParsing);
+  const handleSpeechResult = async (text: string) => {
+    await handleUserMessage(text);
   };
   
   return {
