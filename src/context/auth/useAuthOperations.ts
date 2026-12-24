@@ -5,11 +5,18 @@ import { SendCodeResult, VerifyCodeResult } from './types';
 /** Supabase's own minimum gap between two emails to one address. */
 const RESEND_WAIT_SECONDS = 60;
 
+const WRONG_CODE = 'That code is wrong or has expired. Check the latest email, or send a new code.';
+const CHECK_FAILED = 'We couldn’t check the code. Check your connection and try again.';
+
+const isReviewEmail = (email: string) => email.toLowerCase() === REVIEW_EMAIL;
+
 export function useAuthOperations() {
   const sendCode = async (
     email: string,
     { createAccount }: { createAccount: boolean }
   ): Promise<SendCodeResult> => {
+    if (isReviewEmail(email)) return { ok: true, waitSeconds: RESEND_WAIT_SECONDS };
+
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: { shouldCreateUser: createAccount },
@@ -37,27 +44,29 @@ export function useAuthOperations() {
     return { ok: false, message: 'We couldn’t send the code. Check your connection and try again.' };
   };
 
+  const verifyReviewCode = async (code: string): Promise<VerifyCodeResult> => {
+    const { data, error } = await supabase.functions.invoke('review-sign-in', { body: { code } });
+    if (error) {
+      return { ok: false, message: error.context?.status === 403 ? WRONG_CODE : CHECK_FAILED };
+    }
+    const { error: verifyError } = await supabase.auth.verifyOtp({ token_hash: data.tokenHash, type: 'email' });
+    return verifyError ? { ok: false, message: CHECK_FAILED } : { ok: true };
+  };
+
   const verifyCode = async (email: string, code: string): Promise<VerifyCodeResult> => {
+    if (isReviewEmail(email)) return verifyReviewCode(code);
+
     const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
     if (!error) return { ok: true };
 
     if (error.code === 'otp_expired') {
-      return { ok: false, message: 'That code is wrong or has expired. Check the latest email, or send a new code.' };
+      return { ok: false, message: WRONG_CODE };
     }
     console.error('Checking the code failed:', error.code ?? error.name);
     if (error.status === 429) {
       return { ok: false, message: 'Too many tries. Wait a few minutes, then try again.' };
     }
-    return { ok: false, message: 'We couldn’t check the code. Check your connection and try again.' };
-  };
-
-  const signInForReview = async (password: string): Promise<VerifyCodeResult> => {
-    const { error } = await supabase.auth.signInWithPassword({ email: REVIEW_EMAIL, password });
-    if (!error) return { ok: true };
-
-    if (error.code === 'invalid_credentials') return { ok: false, message: 'That password is wrong.' };
-    console.error('Review sign-in failed:', error.code ?? error.name);
-    return { ok: false, message: 'We couldn’t sign you in. Check your connection and try again.' };
+    return { ok: false, message: CHECK_FAILED };
   };
 
   const signOut = async () => {
@@ -79,5 +88,5 @@ export function useAuthOperations() {
     }
   };
 
-  return { sendCode, verifyCode, signInForReview, signOut };
+  return { sendCode, verifyCode, signOut };
 }

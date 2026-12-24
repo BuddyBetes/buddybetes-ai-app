@@ -3,7 +3,7 @@
 export const PAYMENTS_ENABLED: boolean = false;
 
 /**
- * App store reviewers can't open our emailed codes, so this one address asks for a
- * password on the sign-in page. It's a normal Supabase account with no extra access.
+ * App store reviewers can't open our emailed codes, so this address uses a fixed code.
+ * The `review-sign-in` edge function checks it. The code itself is never in the app.
  */
 export const REVIEW_EMAIL = 'review@buddybetes.com';

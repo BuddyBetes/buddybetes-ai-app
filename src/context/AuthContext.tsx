@@ -23,7 +23,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   } = useOnboardingStatus(user?.id);
 
   // Handle auth operations
-  const { sendCode, verifyCode, signInForReview, signOut: authSignOut } = useAuthOperations();
+  const { sendCode, verifyCode, signOut: authSignOut } = useAuthOperations();
 
   // Wrap sign out without clearing onboarding state (it's user data, not session data)
   const signOut = async () => {
@@ -39,7 +39,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated,
         sendCode,
         verifyCode,
-        signInForReview,
         signOut,
         hasCompletedOnboarding,
         setHasCompletedOnboarding,

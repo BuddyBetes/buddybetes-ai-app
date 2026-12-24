@@ -56,7 +56,7 @@ src/
 │   ├── analytics/            # MetricCard, DailyActiveUsersChart, DailyMetricsSection, …
 │   ├── assistant/            # TextMode, VoiceMode, MessageList, MessageInput
 │   ├── voice/                # BuddyFace (animated logo), VoiceTranscript
-│   ├── auth/                 # EmailCodeAuth (shared by sign-in and sign-up), EmailStep, CodeStep, PasswordStep (review account only)
+│   ├── auth/                 # EmailCodeAuth (shared by sign-in and sign-up), EmailStep, CodeStep
 │   ├── onboarding/           # multi-step onboarding UI
 │   ├── dashboard/            # stats, chart section, insights, announcements carousel
 │   ├── events/               # RSVP forms, QR display, QR scanner, registration list
@@ -110,7 +110,7 @@ Single source of truth for navigation. Three categories:
 
 These behaviours were fixed deliberately; changing them reintroduces known bugs.
 
-1. **People sign in with a 6-digit code sent by email.** There are no passwords in the app. `sendCode` calls `signInWithOtp` and `verifyCode` calls `verifyOtp` with `type: 'email'`. Entering the code also proves the email address. Two exceptions use a password: `/admin`, and `REVIEW_EMAIL` (`lib/features.ts`) on the sign-in page, for app store reviewers who can't receive codes.
+1. **People sign in with a 6-digit code sent by email.** There are no passwords in the app. `sendCode` calls `signInWithOtp` and `verifyCode` calls `verifyOtp` with `type: 'email'`. Entering the code also proves the email address. `/admin` is the exception and still uses a password. `REVIEW_EMAIL` (`lib/features.ts`) uses a fixed code for app store reviewers, checked by the `review-sign-in` function.
 2. **Sign-in never creates an account** (`shouldCreateUser: false`) and doesn't say whether an address has one. Only sign-up creates accounts, after the terms checkbox.
 3. **The code screen survives a restart.** `lib/pendingCode.ts` keeps the address for 10 minutes, because phones can close the app while someone reads the email.
 4. **Onboarding requires** gender, birthdate, height, weight and diabetes type. The "Complete Setup" button stays clickable at all times; missing fields surface as a toast, never as a disabled button.
@@ -128,7 +128,7 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 | Context | Owns |
 | --- | --- |
-| `AuthContext` | session, user, `isAuthenticated`, `loading`, `sendCode/verifyCode/signInForReview/signOut`, `hasCompletedOnboarding` |
+| `AuthContext` | session, user, `isAuthenticated`, `loading`, `sendCode/verifyCode/signOut`, `hasCompletedOnboarding` |
 | `LogContext` | all glucose logs for the user + CRUD + derived helpers (`getRecentLogs`, `getLogsForToday`, `getAverageGlucose`) |
 | `GlucoseUnitContext` | mg/dL vs mmol/L display preference |
 | `SubscriptionContext` | active tier and feature access |

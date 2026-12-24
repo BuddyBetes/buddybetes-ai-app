@@ -9,7 +9,7 @@ Reference document for AI coding assistants. Everything here reflects the actual
 The backend is a single Supabase project (`zjqiikollqinafveesvo`):
 
 - **Postgres** with Row Level Security on every user-facing table
-- **Supabase Auth** (6-digit email codes; passwords only for `/admin` and the app store review account)
+- **Supabase Auth** (6-digit email codes; passwords only for `/admin`)
 - **Storage** for payment receipts and uploaded images
 - **Edge Functions** (Deno / TypeScript) for everything privileged: AI calls, email sending, payments, event check-in, admin verification
 
@@ -69,6 +69,12 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | `text-to-speech` | `{ text, voice? }` | `{ audioContent, mimeType }` — WAV, **consume the returned mimeType** | `useSpeechSynthesis`, `components/voice/AudioPlayer` |
 
 `glucose-assistant` also enriches answers with FatSecret nutrition lookups (`FATSECRET_API_KEY`) and produces Tagalog output via a second Gemini pass when `language = 'tagalog'`.
+
+### Sign-in
+
+| Function | Request body | Notes |
+| --- | --- | --- |
+| `review-sign-in` | `{ code }` | app store review account only; checks `REVIEW_CODE` and returns a one-time token hash for `verifyOtp`; off when the secret is missing, blocked if the account is an admin |
 
 ### Email functions (Resend)
 
@@ -168,6 +174,7 @@ Policies call `public.has_role(auth.uid(), 'admin')` so RLS never recurses. Admi
 | `GEMINI_API_KEY` | every AI function via `_shared/gemini.ts` |
 | `RESEND_API_KEY` | every email function |
 | `FATSECRET_API_KEY` | `glucose-assistant` nutrition lookups |
+| `REVIEW_CODE` | `review-sign-in`; 6 digits, delete it to turn the review login off |
 | `STRIPE_SECRET_KEY` | `create-stripe-checkout`, `verify-stripe-payment` |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | injected automatically into functions |
 
