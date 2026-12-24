@@ -6,7 +6,12 @@ import { SendCodeResult, VerifyCodeResult } from './types';
 const RESEND_WAIT_SECONDS = 60;
 
 const WRONG_CODE = 'That code is wrong or has expired. Check the latest email, or send a new code.';
-const CHECK_FAILED = 'We couldn’t check the code. Check your connection and try again.';
+
+/** Without a status the request never reached the server. */
+const failed = (action: string, status?: number) =>
+  status
+    ? `We couldn’t ${action} right now. Try again in a few minutes.`
+    : `We couldn’t ${action}. Check your connection and try again.`;
 
 const isReviewEmail = (email: string) => email.toLowerCase() === REVIEW_EMAIL;
 
@@ -34,23 +39,24 @@ export function useAuthOperations() {
     const wait = error.message.match(/after (\d+) second/);
     if (wait) return { ok: true, waitSeconds: Number(wait[1]) };
 
-    console.error('Sending the code failed:', error.code ?? error.name);
+    console.error('Sending the code failed:', error.status, error.code ?? error.name, error.message);
     if (error.status === 429) {
       return { ok: false, message: 'Too many codes were requested. Try again in a few minutes.' };
     }
     if (error.code === 'email_address_invalid' || error.code === 'validation_failed') {
       return { ok: false, message: 'Check the email address and try again.' };
     }
-    return { ok: false, message: 'We couldn’t send the code. Check your connection and try again.' };
+    return { ok: false, message: failed('send the code', error.status) };
   };
 
   const verifyReviewCode = async (code: string): Promise<VerifyCodeResult> => {
     const { data, error } = await supabase.functions.invoke('review-sign-in', { body: { code } });
     if (error) {
-      return { ok: false, message: error.context?.status === 403 ? WRONG_CODE : CHECK_FAILED };
+      const status = error.context?.status;
+      return { ok: false, message: status === 403 ? WRONG_CODE : failed('check the code', status) };
     }
     const { error: verifyError } = await supabase.auth.verifyOtp({ token_hash: data.tokenHash, type: 'email' });
-    return verifyError ? { ok: false, message: CHECK_FAILED } : { ok: true };
+    return verifyError ? { ok: false, message: failed('check the code', verifyError.status) } : { ok: true };
   };
 
   const verifyCode = async (email: string, code: string): Promise<VerifyCodeResult> => {
@@ -66,7 +72,7 @@ export function useAuthOperations() {
     if (error.status === 429) {
       return { ok: false, message: 'Too many tries. Wait a few minutes, then try again.' };
     }
-    return { ok: false, message: CHECK_FAILED };
+    return { ok: false, message: failed('check the code', error.status) };
   };
 
   const signOut = async () => {
