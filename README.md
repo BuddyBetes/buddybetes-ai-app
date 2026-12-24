@@ -6,7 +6,7 @@
 
 ## Features
 
-- **Glucose logging** — manual entry, glucometer photo scanning (OCR), or voice ("log 120 after dinner")
+- **Glucose logging** — manual entry, glucometer photo scanning (OCR), or voice ("log 120 after dinner", "150 last night")
 - **AI assistant** — text and voice conversations that answer questions and create logs
 - **Food photo analysis** — carbohydrate and nutrition estimates from a picture of a meal
 - **Insights & charts** — trends, time-in-range, and AI-generated observations on your dashboard
@@ -85,6 +85,7 @@ Server-side secrets are configured in Supabase, not in the repo:
 | Secret | Used for |
 | --- | --- |
 | `GEMINI_API_KEY` | All AI features |
+| `VAPID_KEY` | Log reminders (push notifications) |
 | `RESEND_API_KEY` | All transactional and campaign email |
 | `FATSECRET_API_KEY` | Nutrition lookups in the assistant |
 | `STRIPE_SECRET_KEY` | Checkout and payment verification |

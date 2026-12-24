@@ -8,6 +8,47 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Extra instructions for finding when a reading was taken. Needs the app's local "YYYY-MM-DDTHH:mm". */
+const whenInstructions = (localTime: unknown): string => {
+  if (typeof localTime !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localTime)) return "";
+  const [today, clock] = localTime.split("T");
+  const midnight = Date.parse(`${today}T00:00:00Z`);
+  if (Number.isNaN(midnight)) return "";
+
+  // Listing the dates saves the model from doing calendar math
+  const recentDays = Array.from({ length: 8 }, (_, daysAgo) => {
+    const day = new Date(midnight - daysAgo * 86400000);
+    const label = daysAgo === 0 ? "today, " : daysAgo === 1 ? "yesterday, " : "";
+    return `${label}${DAY_NAMES[day.getUTCDay()]} = ${day.toISOString().slice(0, 10)}`;
+  }).join("; ");
+
+  return `
+      Also add a "when" key: the time the user says the reading was taken. If there is no reading, use the time they ate.
+      It is now ${clock} for the user. Dates: ${recentDays}.
+      "when" is null if they give no time, or say "now" or "just now". Otherwise it is:
+      { "minutesAgo": number or null, "date": "YYYY-MM-DD" or null, "clock": "HH:mm" (24-hour) or null, "approximate": boolean }
+
+      Rules for "when":
+      - "20 minutes ago", "2 hours ago": set only minutesAgo.
+      - A clock time without a day ("at 8am"): set only clock. If AM or PM isn't said, pick the most recent one that has already passed.
+      - A day with a clock time ("yesterday at 7pm"): set date and clock.
+      - A part of the day without a clock time: set date and clock, with approximate true. Use 08:00 for morning, 12:00 for noon, 15:00 for afternoon, 19:00 for evening, 21:00 for night.
+      - A day alone ("yesterday"): set only date, with approximate true.
+      - "Last night" is yesterday's date, but a time from midnight to 4am "last night" is today's date.
+      - Messages can be in Tagalog: "kaninang umaga" = this morning, "kagabi" = last night, "kahapon" = yesterday, "alas otso ng gabi" = 20:00.
+      - Meals ("before breakfast", "two hours after lunch") are not times. Ignore times of other things, such as medicine or appointments.
+      - Don't repeat the time in "notes".
+
+      Examples for "when":
+      "log 120 at 8am" → {"minutesAgo": null, "date": null, "clock": "08:00", "approximate": false}
+      "my sugar was 150 last night" → {"minutesAgo": null, "date": "${new Date(midnight - 86400000).toISOString().slice(0, 10)}", "clock": "21:00", "approximate": true}
+      "110 half an hour ago" → {"minutesAgo": 30, "date": null, "clock": null, "approximate": false}
+      "log 120" → null
+    `;
+};
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -15,7 +56,7 @@ serve(async (req) => {
   }
 
   try {
-    const { message } = await req.json();
+    const { message, localTime } = await req.json();
 
     if (!message || typeof message !== 'string') {
       throw new Error("No valid message provided");
@@ -47,7 +88,7 @@ serve(async (req) => {
       "Log 95 before breakfast" → {"isGlucoseLog": true, "isFoodLog": false, "glucoseLevel": 95, "food": "breakfast", "mealContext": "before", "notes": null}
       "I ate a chicken sandwich for lunch" → {"isGlucoseLog": false, "isFoodLog": true, "glucoseLevel": null, "food": "chicken sandwich", "notes": "for lunch", "mealContext": null}
       "My fasting level is 85" → {"isGlucoseLog": true, "isFoodLog": false, "glucoseLevel": 85, "food": null, "mealContext": "fasting", "notes": null}
-    `;
+    ${whenInstructions(localTime)}`;
 
     console.log("Sending request to Gemini for parsing:", message);
 

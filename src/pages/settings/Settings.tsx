@@ -3,6 +3,7 @@ import Layout from '../../components/Layout';
 import PageTitle from '@/components/PageTitle';
 import SegmentedControl from '@/components/SegmentedControl';
 import AIPreferences from '@/components/profile/AIPreferences';
+import LogReminders from '@/components/profile/LogReminders';
 import { SettingsLink, SettingsList, rowClass } from '@/components/profile/SettingsList';
 import { useGlucoseUnit } from '@/context/GlucoseUnitContext';
 import { useToast } from '@/hooks/use-toast';
@@ -48,6 +49,8 @@ const Settings = () => {
           </div>
           <AIPreferences />
         </SettingsList>
+
+        <LogReminders />
 
         <SettingsList>
           <SettingsLink to="/settings/privacy">Privacy &amp; security</SettingsLink>

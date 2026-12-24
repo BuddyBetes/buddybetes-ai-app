@@ -31,11 +31,12 @@ const MessageList: React.FC<MessageListProps> = ({
   
   // Group messages by time
   const groupedMessages = () => {
+    // Oldest first, so the newest messages stay at the bottom
     const grouped: Record<string, Message[]> = {
-      [timeGroups.NOW]: [],
-      [timeGroups.TODAY]: [],
-      [timeGroups.YESTERDAY]: [],
-      [timeGroups.OLDER]: []
+      [timeGroups.older]: [],
+      [timeGroups.yesterday]: [],
+      [timeGroups.today]: [],
+      [timeGroups.just_now]: []
     };
     
     const now = new Date();
@@ -52,13 +53,13 @@ const MessageList: React.FC<MessageListProps> = ({
       console.log('As date object for grouping:', messageDate);
       
       if (now.getTime() - messageDate.getTime() < 5 * 60 * 1000) {
-        grouped[timeGroups.NOW].push(message);
+        grouped[timeGroups.just_now].push(message);
       } else if (messageDate.getTime() >= today) {
-        grouped[timeGroups.TODAY].push(message);
+        grouped[timeGroups.today].push(message);
       } else if (messageDate.getTime() >= yesterday.getTime()) {
-        grouped[timeGroups.YESTERDAY].push(message);
+        grouped[timeGroups.yesterday].push(message);
       } else {
-        grouped[timeGroups.OLDER].push(message);
+        grouped[timeGroups.older].push(message);
       }
     });
     

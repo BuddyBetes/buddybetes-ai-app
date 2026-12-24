@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Log reminders: push notifications at times you choose, set in Settings. On iPhone and iPad the app has to be on the home screen first
+
 ### Changed
+- Logs made with the assistant use the time you mention, like "at 8am" or "last night", and the reply says which time was used
 - Voice assistant is now hands-free: it answers when you pause, keeps listening, and stops when you talk over it
 - Assistant replies start sooner: your message shows at once, greetings and plain questions skip the check for a glucose or meal log, and saving runs in the background
 - Spoken replies start with the first sentence while the rest is prepared, using the `gemini-3.8-flash-lite-tts` voice model (Google shuts the previous one down on January 30, 2027)
@@ -31,6 +35,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - "log 120" is saved right away, typed or spoken, instead of waiting for a food or a time; before, a typed reading without a food was never saved
+- Assistant messages are grouped under Today, Yesterday and so on, instead of "undefined"
 - A reading spoken together with a meal keeps the reading, not only the meal
 - The assistant says so when a log could not be saved, instead of "Added"
 - Questions about a number, like "is 120 okay?", go to the assistant and are not logged

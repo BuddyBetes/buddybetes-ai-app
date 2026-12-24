@@ -702,6 +702,28 @@ export type Database = {
         }
         Relationships: []
       }
+      log_reminders: {
+        Row: {
+          done_until: string
+          time_zone: string
+          times: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          done_until?: string
+          time_zone: string
+          times: string[]
+          user_id: string
+        }
+        Update: {
+          done_until?: string
+          time_zone?: string
+          times?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_receipts: {
         Row: {
           amount: number
@@ -823,6 +845,25 @@ export type Database = {
           id?: string
           last_name?: string | null
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          endpoint: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          user_id?: string
         }
         Relationships: []
       }

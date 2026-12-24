@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { REVIEW_EMAIL } from '@/lib/features';
 import { SendCodeResult, VerifyCodeResult } from './types';
+import { unsubscribeDevice } from '@/services/pushService';
 
 /** Supabase's own minimum gap between two emails to one address. */
 const RESEND_WAIT_SECONDS = 60;
@@ -76,6 +77,8 @@ export function useAuthOperations() {
   };
 
   const signOut = async () => {
+    // Reminders on this device stop with the session
+    void unsubscribeDevice().catch(error => console.error('Error stopping reminders:', error));
     try {
       // Set a timeout to force logout if Supabase doesn't respond
       const timeoutPromise = new Promise((_, reject) => 

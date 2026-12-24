@@ -62,7 +62,7 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | --- | --- | --- | --- |
 | `glucose-assistant` | `{ message, glucoseHistory?, history?, timeZone?, foodQuery?, makeBrief?, language = 'english', analyzeTrends? }` | assistant reply (+ stats / trend analysis / nutrition when requested) | `hooks/assistant/useAssistantResponse` |
 | `glucose-insights` | `{ glucoseHistory, language = 'english', timeRange = 'all' }` | structured insights; stats and analyzers in sibling modules | `useGlucoseInsights` |
-| `parse-voice-input` | `{ message }` | parsed glucose value / meal context intent | `services/voiceParsingService` |
+| `parse-voice-input` | `{ message, localTime? }` (`YYYY-MM-DDTHH:mm`) | parsed glucose value / meal context intent, and `when` (the time mentioned) if `localTime` was sent | `services/voiceParsingService` |
 | `analyze-food-image` | `{ image }` (base64) | detected foods + nutrition estimates | `useImageAnalysis` / food camera |
 | `glucometer-ocr` | `{ image }` (base64) | numeric glucose reading from a meter photo | `components/glucose/GlucometerScanModal` |
 | `speech-to-text` | `{ audio, language?, mimeType? }` (JSON base64 or multipart) | `{ text }` | voice recorder |
@@ -109,6 +109,7 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | --- | --- |
 | `verify-admin` | Server-side admin check — never trust client-side role state |
 | `notification-service` | Processes scheduled `user_notifications` (invoked by `checkScheduledNotifications` in the Supabase client helper) |
+| `send-log-reminders` | Sends due log reminders as empty web pushes; called by the `send-log-reminders` cron job every 5 minutes. `{ action: 'public-key' }` returns the public key the app subscribes with. Needs the `VAPID_KEY` secret (a P-256 private key as JWK JSON). Changing that key stops reminders on every device until each person turns them on again |
 
 ---
 
@@ -133,6 +134,8 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | `health_data` | Onboarding health metrics: gender, birthdate, height, weight, diabetes type |
 | `glucose_logs` | Core readings with meal context, food, medication, exercise, notes |
 | `assistant_conversations`, `assistant_messages` | Assistant history (`message_type`, `content`, `timestamp`, `nutritional_info`) |
+| `log_reminders` | Reminder times and time zone per user; `claim_due_log_reminders()` hands out each due reminder once |
+| `push_subscriptions` | Devices that get log reminders |
 | `user_notifications` | In-app notifications + scheduled reminders (realtime enabled) |
 | `events`, `event_registrations` | Events and RSVPs with QR codes and check-in state |
 | `subscription_tiers`, `user_subscriptions` | Plans and active subscriptions |
@@ -174,6 +177,7 @@ Policies call `public.has_role(auth.uid(), 'admin')` so RLS never recurses. Admi
 | `GEMINI_API_KEY` | every AI function via `_shared/gemini.ts` |
 | `RESEND_API_KEY` | every email function |
 | `FATSECRET_API_KEY` | `glucose-assistant` nutrition lookups |
+| `VAPID_KEY` | `send-log-reminders`; P-256 private key as JWK JSON |
 | `REVIEW_CODE` | `review-sign-in`; 6 digits, delete it to turn the review login off |
 | `STRIPE_SECRET_KEY` | `create-stripe-checkout`, `verify-stripe-payment` |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | injected automatically into functions |
