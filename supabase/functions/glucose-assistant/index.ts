@@ -239,11 +239,8 @@ serve(async (req) => {
         ` : ''}
       `;
 
-    const messagesPayload: ChatMessage[] = [
-      { role: "system", content: systemPrompt },
-      ...cleanHistory(history),
-      { role: "user", content: message }
-    ];
+    // Everything goes in one system message, because Gemini can ignore all but one of them
+    const instructions = [systemPrompt];
 
     // Give the AI the recent logs, if there is anything in them
     const isTagalog = language === 'tagalog';
@@ -255,10 +252,7 @@ serve(async (req) => {
       const heading = isTagalog
         ? 'Mga kamakailang log ng user. Hindi lahat ay may pagbasa ng glucose, at normal iyon:'
         : "The user's recent logs. Not every log has a glucose reading, and that is normal:";
-      messagesPayload.splice(1, 0, {
-        role: "system",
-        content: `${heading}\n${logLines.join('\n')}`
-      });
+      instructions.push(`${heading}\n${logLines.join('\n')}`);
     }
 
     // If we have nutritional information, include it in the context
@@ -277,19 +271,19 @@ serve(async (req) => {
           Be sure to consider this nutritional information when answering the user's question, especially regarding carbohydrate content (${nutritionalInfo.carbs}g) and its potential impact on blood glucose levels.
         `;
       
-      messagesPayload.splice(1, 0, { 
-        role: "system", 
-        content: nutritionalContext 
-      });
+      instructions.push(nutritionalContext);
     }
 
     // For Tagalog mode, add an explicit instruction to always respond in Tagalog only
     if (language === 'tagalog') {
-      messagesPayload.push({
-        role: "system",
-        content: "NAPAKAHALAGANG PAALALA: Ikaw ay tumatanggap at sumasagot sa TAGALOG LAMANG. Huwag kailanman sumagot sa anumang ibang wika kahit ano pa ang sabihin ng user."
-      });
+      instructions.push("NAPAKAHALAGANG PAALALA: Ikaw ay tumatanggap at sumasagot sa TAGALOG LAMANG. Huwag kailanman sumagot sa anumang ibang wika kahit ano pa ang sabihin ng user.");
     }
+
+    const messagesPayload: ChatMessage[] = [
+      { role: "system", content: instructions.join('\n\n') },
+      ...cleanHistory(history),
+      { role: "user", content: message }
+    ];
 
     // Counts only: messages and logs are health data and don't belong in the function logs
     console.log(`Asking Gemini: ${messagesPayload.length} messages, ${logLines.length} logs`);
