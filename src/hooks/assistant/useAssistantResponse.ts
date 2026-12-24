@@ -11,6 +11,7 @@ export const useAssistantResponse = () => {
 
   const requestAssistantResponse = async (
     message: string,
+    history: Message[],
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
     playResponseAudio: ((text: string) => Promise<void>) | undefined,
     currentMode: 'voice' | 'text',
@@ -18,7 +19,10 @@ export const useAssistantResponse = () => {
     conversationId: string | null
   ): Promise<void> => {
     try {
-      const recentLogs = getRecentLogs(5);
+      // Send only what the reply uses, and leave out logs with neither a reading nor a meal
+      const recentLogs = getRecentLogs(5)
+        .filter(log => log.glucoseLevel || log.food)
+        .map(({ timestamp, glucoseLevel, food }) => ({ timestamp, glucoseLevel, food }));
       const foodQuery = detectFoodQuery(message);
       
       // Check if this is a request for statistics
@@ -40,14 +44,12 @@ export const useAssistantResponse = () => {
                            message.toLowerCase().includes('pattern') ||
                            message.toLowerCase().includes('history');
       
-      console.log("📤 Sending to glucose-assistant function with message:", message);
-      console.log("Show stats:", showStats);
-      console.log("Analyze trends:", analyzeTrends);
-      
       const { data, error } = await supabase.functions.invoke('glucose-assistant', {
         body: { 
           message: message,
           glucoseHistory: recentLogs,
+          history: history.slice(-8).map(({ type, text }) => ({ role: type, content: text })),
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           foodQuery: foodQuery,
           makeBrief: true,
           analyzeTrends: analyzeTrends,
@@ -65,7 +67,6 @@ export const useAssistantResponse = () => {
         
         const errorMessage = "Sorry, having trouble connecting. Try again soon.";
         const currentTimestamp = Date.now();
-        console.log("Creating error message with timestamp:", currentTimestamp);
         
         const assistantErrorMsg: Message = { 
           text: errorMessage, 
@@ -77,11 +78,10 @@ export const useAssistantResponse = () => {
         setMessages(prev => [...prev, assistantErrorMsg]);
         
         if (conversationId) {
-          await saveMessageToSupabase(assistantErrorMsg, conversationId);
+          void saveMessageToSupabase(assistantErrorMsg, conversationId);
         }
         
         if (currentMode === 'voice' && playResponseAudio) {
-          console.log("Playing error message as audio");
           try {
             await playResponseAudio(errorMessage);
           } catch (playbackError) {
@@ -89,17 +89,10 @@ export const useAssistantResponse = () => {
           }
         }
       } else {
-        console.log("📥 Received response from glucose-assistant!");
-        console.log("🗣️ ASSISTANT RESPONSE:", data.response);
-        console.log("📊 STATS:", data.stats);
-        console.log("📈 TREND ANALYSIS:", data.trendAnalysis);
-        
         // Only include stats if they were requested
         const stats = showStats ? (data.stats || undefined) : undefined;
         
         const currentTimestamp = Date.now();
-        console.log("Creating assistant response with timestamp:", currentTimestamp);
-        console.log("As Date object:", new Date(currentTimestamp));
         
         const assistantMessage: Message = { 
           text: data.response, 
@@ -114,11 +107,10 @@ export const useAssistantResponse = () => {
         setMessages(prev => [...prev, assistantMessage]);
         
         if (conversationId) {
-          await saveMessageToSupabase(assistantMessage, conversationId);
+          void saveMessageToSupabase(assistantMessage, conversationId);
         }
         
         if (currentMode === 'voice' && playResponseAudio) {
-          console.log("🔊 In voice mode, playing TTS response");
           try {
             await playResponseAudio(data.response);
           } catch (playbackError) {
@@ -146,7 +138,7 @@ export const useAssistantResponse = () => {
       setMessages(prev => [...prev, errorMsg]);
       
       if (conversationId) {
-        await saveMessageToSupabase(errorMsg, conversationId);
+        void saveMessageToSupabase(errorMsg, conversationId);
       }
       
       if (currentMode === 'voice' && playResponseAudio) {

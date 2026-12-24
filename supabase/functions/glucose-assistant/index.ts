@@ -6,7 +6,62 @@ import { geminiChat } from "../_shared/gemini.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Max-Age': '86400',
 };
+
+const MAX_HISTORY = 8;
+
+interface LogEntry {
+  timestamp: string;
+  glucoseLevel?: number | null;
+  food?: string | null;
+}
+
+type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+
+/** Meals and notes have no reading, so only a real number counts as one. */
+const hasReading = (log: LogEntry): log is LogEntry & { glucoseLevel: number } =>
+  typeof log.glucoseLevel === 'number' && Number.isFinite(log.glucoseLevel) && log.glucoseLevel > 0;
+
+const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+function formatTime(timestamp: string, timeZone?: string): string {
+  const date = new Date(timestamp);
+  const style = { dateStyle: 'medium', timeStyle: 'short' } as const;
+  try {
+    return date.toLocaleString('en-US', { ...style, timeZone });
+  } catch {
+    return date.toLocaleString('en-US', style);
+  }
+}
+
+/** One line per log, built only from what was recorded. Empty entries give null. */
+function describeLog(log: LogEntry, tagalog: boolean, timeZone?: string): string | null {
+  const food = log.food?.trim();
+  let entry: string;
+  if (hasReading(log)) {
+    entry = `${log.glucoseLevel} mg/dL${food ? (tagalog ? `, pagkain: ${food}` : `, food: ${food}`) : ''}`;
+  } else if (food) {
+    entry = tagalog ? `pagkain: ${food}` : `meal: ${food}`;
+  } else {
+    return null;
+  }
+  return `- ${formatTime(log.timestamp, timeZone)}: ${entry}`;
+}
+
+/** Earlier turns of this chat, starting from something the user said. */
+function cleanHistory(history: unknown): ChatMessage[] {
+  if (!Array.isArray(history)) return [];
+  const turns = history
+    .filter((turn) =>
+      (turn?.role === 'user' || turn?.role === 'assistant') &&
+      typeof turn.content === 'string' && turn.content.trim()
+    )
+    .slice(-MAX_HISTORY)
+    .map((turn) => ({ role: turn.role, content: turn.content.slice(0, 1000) }));
+  const firstUserTurn = turns.findIndex((turn) => turn.role === 'user');
+  return firstUserTurn === -1 ? [] : turns.slice(firstUserTurn);
+}
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -15,9 +70,18 @@ serve(async (req) => {
   }
 
   try {
-    const { message, glucoseHistory, foodQuery, makeBrief, language = 'english', analyzeTrends = false } = await req.json();
+    const {
+      message,
+      glucoseHistory,
+      history,
+      timeZone,
+      foodQuery,
+      makeBrief,
+      language = 'english',
+      analyzeTrends = false
+    } = await req.json();
+    const logs: LogEntry[] = Array.isArray(glucoseHistory) ? glucoseHistory : [];
     const FATSECRET_API_KEY = Deno.env.get("FATSECRET_API_KEY");
-
 
     let nutritionalInfo = null;
     // If user is asking about food, look up nutritional information
@@ -31,7 +95,9 @@ serve(async (req) => {
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${FATSECRET_API_KEY}`
-          }
+          },
+          // Nutrition facts are a bonus, so a slow lookup must not hold up the reply
+          signal: AbortSignal.timeout(1500)
         });
         
         if (fatSecretResponse.ok) {
@@ -48,7 +114,6 @@ serve(async (req) => {
           }
         }
         
-        console.log("Nutritional info from FatSecret:", nutritionalInfo);
       } catch (error) {
         console.error("Error fetching from FatSecret API:", error);
       }
@@ -58,49 +123,38 @@ serve(async (req) => {
     let stats = null;
     let trendAnalysis = null;
     
-    if (glucoseHistory && glucoseHistory.length > 0) {
-      const glucoseValues = glucoseHistory
-        .map(log => log.glucoseLevel)
-        .filter(value => value !== undefined && value !== null) as number[];
-      
-      if (glucoseValues.length > 0) {
-        stats = {
-          count: glucoseValues.length,
-          average: Math.round(glucoseValues.reduce((sum, val) => sum + val, 0) / glucoseValues.length),
-          min: Math.min(...glucoseValues),
-          max: Math.max(...glucoseValues),
-          inRange: glucoseValues.filter(val => val >= 70 && val <= 140).length,
-          inRangePercent: Math.round((glucoseValues.filter(val => val >= 70 && val <= 140).length / glucoseValues.length) * 100)
+    const readings = logs
+      .filter(hasReading)
+      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+    const glucoseValues = readings.map(log => log.glucoseLevel);
+
+    if (glucoseValues.length > 0) {
+      const inRange = glucoseValues.filter(val => val >= 70 && val <= 140).length;
+      stats = {
+        count: glucoseValues.length,
+        average: Math.round(average(glucoseValues)),
+        min: Math.min(...glucoseValues),
+        max: Math.max(...glucoseValues),
+        inRange,
+        inRangePercent: Math.round((inRange / glucoseValues.length) * 100)
+      };
+
+      // Compare the older half of the readings with the newer half
+      if (analyzeTrends && glucoseValues.length >= 3) {
+        const middle = Math.floor(glucoseValues.length / 2);
+        const firstHalfAvg = average(glucoseValues.slice(0, middle));
+        const secondHalfAvg = average(glucoseValues.slice(middle));
+
+        trendAnalysis = {
+          direction: secondHalfAvg > firstHalfAvg
+            ? "increasing"
+            : secondHalfAvg < firstHalfAvg
+              ? "decreasing"
+              : "stable",
+          magnitude: Math.round(Math.abs(secondHalfAvg - firstHalfAvg)),
+          firstHalfAvg: Math.round(firstHalfAvg),
+          secondHalfAvg: Math.round(secondHalfAvg)
         };
-        
-        // Check for trend analysis
-        if (analyzeTrends && glucoseValues.length >= 3) {
-          // Sort logs by timestamp
-          const sortedLogs = [...glucoseHistory]
-            .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-          
-          // Simple trend detection
-          const firstHalf = sortedLogs.slice(0, Math.floor(sortedLogs.length / 2));
-          const secondHalf = sortedLogs.slice(Math.floor(sortedLogs.length / 2));
-          
-          const firstHalfAvg = firstHalf.reduce((sum, log) => sum + (log.glucoseLevel || 0), 0) / firstHalf.length;
-          const secondHalfAvg = secondHalf.reduce((sum, log) => sum + (log.glucoseLevel || 0), 0) / secondHalf.length;
-          
-          const trendDirection = secondHalfAvg > firstHalfAvg 
-            ? "increasing" 
-            : secondHalfAvg < firstHalfAvg 
-              ? "decreasing" 
-              : "stable";
-          
-          const trendMagnitude = Math.abs(secondHalfAvg - firstHalfAvg);
-          
-          trendAnalysis = {
-            direction: trendDirection,
-            magnitude: Math.round(trendMagnitude),
-            firstHalfAvg: Math.round(firstHalfAvg),
-            secondHalfAvg: Math.round(secondHalfAvg)
-          };
-        }
       }
     }
 
@@ -119,6 +173,13 @@ serve(async (req) => {
         Dapat kang maging palakaibigan, maunawain, at nakatuon sa pagtulong sa user na pangasiwaan ang kanilang kalusugan.
         Kung hindi mo alam ang isang bagay, kilalanin ito at isulong ang pagkonsulta sa isang propesyonal sa pangangalagang pangkalusugan.
         Huwag kailanman magbigay ng payong medikal na maaaring mapanganib.
+
+        Paano makipag-usap:
+        - Sagutin agad ang huling mensahe. Bumati lamang kung bumati ang user, at huwag ulitin ang pagbati o pagpapakilala.
+        - Banggitin lamang ang mga log kung itinanong ng user o kung nakakatulong sa sagot. Gamitin lamang ang mga numerong nasa listahan.
+        - Kung tinanong ang mga pagbasa at walang nakalista, sabihing wala ka pang nakikitang kamakailang pagbasa.
+        - Huwag magkomento o humingi ng paumanhin tungkol sa lag, data, log, o sistema.
+        - Karaniwang teksto lamang, walang markdown.
         
         ${stats ? `
         Mga Estadistika:
@@ -152,6 +213,13 @@ serve(async (req) => {
         You should be friendly, empathetic, and focused on helping the user manage their health.
         If you don't know something, acknowledge it and suggest consulting a healthcare professional.
         Never provide medical advice that could be harmful.
+
+        How to talk:
+        - Answer the latest message directly. Greet only when the user greets you, and don't repeat a greeting or introduce yourself again.
+        - Bring up logs only when the user asks or when they help answer. Use only the numbers in the list.
+        - If the user asks about readings and none are listed, say you don't see any recent readings yet.
+        - Don't comment on or apologize for lag, data, logs or the system.
+        - Write plain text without markdown.
         
         ${stats ? `
         Statistics:
@@ -171,30 +239,25 @@ serve(async (req) => {
         ` : ''}
       `;
 
-    let messagesPayload = [
+    const messagesPayload: ChatMessage[] = [
       { role: "system", content: systemPrompt },
+      ...cleanHistory(history),
       { role: "user", content: message }
     ];
 
-    // If we have glucose history data, include it in the context
-    if (glucoseHistory && glucoseHistory.length > 0) {
-      const historyContext = language === 'tagalog'
-        ? `
-          Ang user ay may mga sumusunod na kamakailang pagbasa ng glucose (sa mg/dL):
-          ${glucoseHistory.map(log => 
-            `- ${new Date(log.timestamp).toLocaleString()}: ${log.glucoseLevel} mg/dL ${log.food ? `pagkatapos kumain ng ${log.food}` : ''}`
-          ).join('\n')}
-        `
-        : `
-          The user has the following recent glucose readings (in mg/dL):
-          ${glucoseHistory.map(log => 
-            `- ${new Date(log.timestamp).toLocaleString()}: ${log.glucoseLevel} mg/dL ${log.food ? `after eating ${log.food}` : ''}`
-          ).join('\n')}
-        `;
-      
-      messagesPayload.splice(1, 0, { 
-        role: "system", 
-        content: historyContext 
+    // Give the AI the recent logs, if there is anything in them
+    const isTagalog = language === 'tagalog';
+    const logLines = logs
+      .map(log => describeLog(log, isTagalog, timeZone))
+      .filter((line): line is string => line !== null);
+
+    if (logLines.length > 0) {
+      const heading = isTagalog
+        ? 'Mga kamakailang log ng user. Hindi lahat ay may pagbasa ng glucose, at normal iyon:'
+        : "The user's recent logs. Not every log has a glucose reading, and that is normal:";
+      messagesPayload.splice(1, 0, {
+        role: "system",
+        content: `${heading}\n${logLines.join('\n')}`
       });
     }
 
@@ -228,7 +291,8 @@ serve(async (req) => {
       });
     }
 
-    console.log("Sending request to Gemini with payload:", JSON.stringify(messagesPayload));
+    // Counts only: messages and logs are health data and don't belong in the function logs
+    console.log(`Asking Gemini: ${messagesPayload.length} messages, ${logLines.length} logs`);
 
     let assistantResponse = await geminiChat({
       messages: messagesPayload,

@@ -12,6 +12,7 @@ import {
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Max-Age': '86400',
 };
 
 // Map the previously used OpenAI voice names onto Gemini prebuilt voices so
@@ -47,7 +48,8 @@ serve(async (req) => {
     }
 
     // Limit text length to prevent potential issues
-    const truncatedText = String(text).substring(0, 1000);
+    // The model reads the text word for word, so drop markdown symbols
+    const truncatedText = String(text).replace(/[*_#`]/g, '').substring(0, 1000);
     console.log("Processing text-to-speech request with text length:", truncatedText.length);
 
     const selectedVoice = VOICE_MAP[String(voice || '').toLowerCase()] || voice || DEFAULT_VOICE;
@@ -57,7 +59,10 @@ serve(async (req) => {
       contents: [
         {
           role: 'user',
-          parts: [{ text: `Say in a warm, friendly and natural tone: ${truncatedText}` }],
+          parts: [{
+            text: truncatedText,
+            speechMetadata: { style: 'warm, friendly and natural' },
+          }],
         },
       ],
       generationConfig: {
@@ -80,12 +85,17 @@ serve(async (req) => {
       throw new Error('No audio was generated');
     }
 
-    const pcm = base64ToBytes(inline.data);
-    const sampleRate = parseSampleRate(inline.mimeType || inline.mime_type);
-    const wav = pcmToWav(pcm, sampleRate, 1);
-    const base64Audio = bytesToBase64(wav);
+    // Gemini 3.8 voices return a finished WAV file. Older ones return bare samples that need a header.
+    const isWav = inline.data.startsWith('UklGR'); // "RIFF" in base64
+    const base64Audio = isWav
+      ? inline.data
+      : bytesToBase64(pcmToWav(
+          base64ToBytes(inline.data),
+          parseSampleRate(inline.mimeType || inline.mime_type),
+          1,
+        ));
 
-    console.log("Speech generation successful, audio bytes:", wav.length);
+    console.log("Speech generation successful, base64 length:", base64Audio.length);
 
     return new Response(
       JSON.stringify({ audioContent: base64Audio, mimeType: 'audio/wav' }),

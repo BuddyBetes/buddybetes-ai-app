@@ -8,6 +8,7 @@ export const useDirectGlucoseLogging = () => {
   const { addLog } = useLogContext();
   const { toast } = useToast();
 
+  /** Logs a reading or meal if the message has one. The caller has already shown the message. */
   const processGlucoseLog = async (
     message: string,
     setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
@@ -18,7 +19,6 @@ export const useDirectGlucoseLogging = () => {
   ): Promise<boolean> => {
     // Use AI parsing service instead of regex
     const parsedData = await parseVoiceInput(message);
-    console.log("AI parsing result for direct glucose logging:", parsedData);
     
     if (parsedData.error) {
       console.error("Error from parsing service:", parsedData.error);
@@ -27,19 +27,6 @@ export const useDirectGlucoseLogging = () => {
     
     // First check if it's a food log intent according to AI
     if (parsedData.isFoodLog && parsedData.food) {
-      const newUserMessage: Message = { 
-        text: message, 
-        type: 'user',
-        timestamp: Date.now(),
-        isNew: true
-      };
-      
-      setMessages(prev => [...prev, newUserMessage]);
-      
-      if (conversationId) {
-        await saveMessageToSupabase(newUserMessage, conversationId);
-      }
-      
       try {
         await addLog({
           timestamp: new Date(),
@@ -63,7 +50,7 @@ export const useDirectGlucoseLogging = () => {
         setMessages(prev => [...prev, assistantMessage]);
         
         if (conversationId) {
-          await saveMessageToSupabase(assistantMessage, conversationId);
+          void saveMessageToSupabase(assistantMessage, conversationId);
         }
         
         if (currentMode === 'voice' && playResponseAudio) {
@@ -84,19 +71,6 @@ export const useDirectGlucoseLogging = () => {
     }
     // Then check if it's a glucose log intent (secondary priority)
     else if (parsedData.isGlucoseLog && parsedData.glucoseLevel) {
-      const newUserMessage: Message = { 
-        text: message, 
-        type: 'user',
-        timestamp: Date.now(),
-        isNew: true
-      };
-      
-      setMessages(prev => [...prev, newUserMessage]);
-      
-      if (conversationId) {
-        await saveMessageToSupabase(newUserMessage, conversationId);
-      }
-      
       try {
         // Ask for food if no food is provided with glucose level
         if (!parsedData.food) {
@@ -110,7 +84,7 @@ export const useDirectGlucoseLogging = () => {
           setMessages(prev => [...prev, askForFoodMessage]);
           
           if (conversationId) {
-            await saveMessageToSupabase(askForFoodMessage, conversationId);
+            void saveMessageToSupabase(askForFoodMessage, conversationId);
           }
           
           if (currentMode === 'voice' && playResponseAudio) {
@@ -144,7 +118,7 @@ export const useDirectGlucoseLogging = () => {
         setMessages(prev => [...prev, assistantMessage]);
         
         if (conversationId) {
-          await saveMessageToSupabase(assistantMessage, conversationId);
+          void saveMessageToSupabase(assistantMessage, conversationId);
         }
         
         if (currentMode === 'voice' && playResponseAudio) {

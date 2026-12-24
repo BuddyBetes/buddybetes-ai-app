@@ -3,7 +3,7 @@ import { useState, useRef } from 'react';
 import { parseVoiceInput } from '@/services/voiceParsingService';
 import { useLogContext } from '@/context/LogContext';
 import { useToast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { isClearlyNotALog } from '@/utils/logIntent';
 
 /** 'not-a-log' means the message was read fine but had nothing to log. */
 export type LogIntentResult = 'logged' | 'not-a-log' | 'failed';
@@ -20,12 +20,12 @@ export const useGlucoseProcessor = (
 
   // Process voice input for glucose logging
   const processGlucoseLogIntent = async (text: string): Promise<LogIntentResult> => {
-    console.log("Processing voice input with AI parsing...");
-    
+    // Greetings and plain questions skip the AI check, unless we just asked when a reading was taken
+    if (!pendingLogRef.current && isClearlyNotALog(text)) return 'not-a-log';
+
     try {
       // Use the AI parsing service instead of regex
       const parsedData = await parseVoiceInput(text);
-      console.log("AI parsing result:", parsedData);
       
       if (parsedData.error) {
         console.error("Error from parsing service:", parsedData.error);

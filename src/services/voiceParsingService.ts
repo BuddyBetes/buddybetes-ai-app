@@ -13,8 +13,6 @@ interface ParsedVoiceData {
 
 export const parseVoiceInput = async (message: string): Promise<ParsedVoiceData> => {
   try {
-    console.log("Sending voice input for parsing:", message);
-    
     const { data, error } = await supabase.functions.invoke('parse-voice-input', {
       body: { message }
     });
@@ -24,8 +22,6 @@ export const parseVoiceInput = async (message: string): Promise<ParsedVoiceData>
       throw new Error(`Error parsing voice input: ${error.message}`);
     }
 
-    console.log("Parsed voice data:", data);
-    
     // Ensure we have a valid response format
     return {
       isGlucoseLog: !!data.isGlucoseLog,

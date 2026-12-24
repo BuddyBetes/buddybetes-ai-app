@@ -8,7 +8,7 @@ export const GEMINI_NATIVE_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
-export const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+export const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 
 export function getGeminiKey(): string {
   const key = Deno.env.get("GEMINI_API_KEY");

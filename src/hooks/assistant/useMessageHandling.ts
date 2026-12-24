@@ -4,6 +4,7 @@ import { Message } from '@/types';
 import { useMessagePersistence } from './useMessagePersistence';
 import { useAssistantResponse } from './useAssistantResponse';
 import { useDirectGlucoseLogging } from './useDirectGlucoseLogging';
+import { isClearlyNotALog } from '@/utils/logIntent';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 
@@ -56,11 +57,6 @@ export const useMessageHandling = (
               const parsedDate = msg.timestamp ? new Date(msg.timestamp) : new Date();
               const timestamp = parsedDate.getTime();
               
-              console.log('Loading message from DB:', msg.content.substring(0, 20) + '...');
-              console.log('Original timestamp from DB:', msg.timestamp);
-              console.log('Parsed as Date object:', parsedDate);
-              console.log('Converted to milliseconds:', timestamp);
-              
               return {
                 text: msg.content,
                 type: msg.message_type as 'user' | 'assistant',
@@ -69,26 +65,25 @@ export const useMessageHandling = (
               };
             });
             
-            setMessages(loadedMessages);
+            // Keep anything the user sent while the older messages were loading
+            setMessages(prev => {
+              const firstSent = prev.findIndex(msg => msg.type === 'user');
+              const sent = firstSent === -1 ? [] : prev.slice(firstSent);
+              const sentTimes = new Set(sent.map(msg => msg.timestamp));
+              return [...loadedMessages.filter(msg => !sentTimes.has(msg.timestamp)), ...sent];
+            });
             setIsInitialized(true);
           } else if (!isInitialized) {
             // If no messages, add welcome message with current timestamp
             const currentTimestamp = Date.now();
-            console.log('Creating welcome message with timestamp:', currentTimestamp);
-            console.log('As Date object:', new Date(currentTimestamp));
-            
             const welcomeMessage: Message = {
               text: "Hi! I'm BuddyBetes. I can help answer questions and log your glucose readings. Just say things like 'log 120' or 'my glucose is 95 after dinner'.",
               type: 'assistant',
               timestamp: currentTimestamp
             };
-            setMessages([welcomeMessage]);
-            
-            if (conversationId) {
-              await saveMessageToSupabase(welcomeMessage, conversationId);
-            }
-            
+            setMessages(prev => prev.some(msg => msg.type === 'user') ? prev : [welcomeMessage]);
             setIsInitialized(true);
+            void saveMessageToSupabase(welcomeMessage, conversationId);
           }
         } catch (error) {
           console.error('Error loading conversation:', error);
@@ -110,9 +105,6 @@ export const useMessageHandling = (
   };
   
   const processUserMessage = async (message: string, skipLogParsing: boolean) => {
-    console.log("🔄 Processing user message:", message);
-    console.log(`🎙️ Current mode: ${currentMode || 'text'}`);
-    
     // In voice mode the open mic would pick this sound up
     if (currentMode !== 'voice') {
       const audio = new Audio('/message-sent.mp3');
@@ -120,53 +112,46 @@ export const useMessageHandling = (
       audio.play().catch(e => console.log('Audio play error:', e));
     }
     
-    // Try to process as a glucose log first
-    const isGlucoseLog = !skipLogParsing && await processGlucoseLog(
-      message, 
-      setMessages, 
-      playResponseAudio, 
-      currentMode || 'text',
-      saveMessageToSupabase, 
-      conversationId
-    );
-    
-    // If it's not a glucose log, process as a regular message
-    if (!isGlucoseLog) {
-      const currentTimestamp = Date.now();
-      console.log('Creating user message with timestamp:', currentTimestamp);
-      console.log('As Date object:', new Date(currentTimestamp));
-      
-      const newMessage: Message = { 
-        text: message, 
-        type: 'user',
-        timestamp: currentTimestamp,
-        isNew: true
-      };
-      
-      setMessages(prev => [...prev, newMessage]);
-      setIsLoading(true);
-      
-      if (conversationId) {
-        await saveMessageToSupabase(newMessage, conversationId);
-      }
-      
-      try {
+    // Show the message straight away. Saving runs in the background so it never holds up the reply.
+    const newMessage: Message = {
+      text: message,
+      type: 'user',
+      timestamp: Date.now(),
+      isNew: true
+    };
+    // Only this visit's messages, so an old chat doesn't steer a new one
+    const history = messages.filter(msg => msg.isNew);
+    setMessages(prev => [...prev, newMessage]);
+    setIsLoading(true);
+    setInput('');
+    if (conversationId) {
+      void saveMessageToSupabase(newMessage, conversationId);
+    }
+
+    try {
+      // Checking for a log takes an AI call, so skip it for greetings and plain questions
+      const isGlucoseLog = !skipLogParsing && !isClearlyNotALog(message) && await processGlucoseLog(
+        message,
+        setMessages,
+        playResponseAudio,
+        currentMode || 'text',
+        saveMessageToSupabase,
+        conversationId
+      );
+
+      if (!isGlucoseLog) {
         await requestAssistantResponse(
-          message, 
-          setMessages, 
-          playResponseAudio, 
+          message,
+          history,
+          setMessages,
+          playResponseAudio,
           currentMode || 'text',
           saveMessageToSupabase,
           conversationId
         );
-      } finally {
-        console.log("✅ Completing message handling and setting isLoading to false");
-        setIsLoading(false);
-        setInput('');
       }
-    } else {
+    } finally {
       setIsLoading(false);
-      setInput('');
     }
   };
   
@@ -179,13 +164,6 @@ export const useMessageHandling = (
   };
   
   const handleSpeechResult = async (text: string, skipLogParsing = false) => {
-    console.log("💬 Speech result received:", text);
-    if (!text.trim()) {
-      console.log("⚠️ Empty speech result, ignoring");
-      return;
-    }
-    
-    console.log("🔄 Processing speech result as user message");
     await handleUserMessage(text, skipLogParsing);
   };
   
