@@ -5,7 +5,6 @@ import Layout from '../components/Layout';
 import { useAssistant, TIME_GROUPS } from '../hooks/assistant/useAssistant';
 import { useAssistantNavigation } from '@/hooks/assistant/useAssistantNavigation';
 import { useSchedulingIntent } from '@/hooks/assistant/useSchedulingIntent';
-import { useMessageTracking } from '@/hooks/assistant/useMessageTracking';
 import AppHeader from '@/components/AppHeader';
 import VoiceMode from '@/components/assistant/VoiceMode';
 import TextMode from '@/components/assistant/TextMode';
@@ -21,7 +20,6 @@ const Assistant = () => {
     showScrollButton,
     messagesEndRef,
     handleStartSession,
-    handleEndSession,
     handleTextMode,
     handleVoiceMode,
     handleInputChange,
@@ -30,8 +28,7 @@ const Assistant = () => {
     handleSend,
     handleSpeechResult,
     scrollToBottom,
-    setShowScrollButton,
-    isPlayingResponse
+    playback
   } = useAssistant();
 
   const { fromAddLog, schedulingIntent } = useAssistantNavigation();
@@ -46,8 +43,6 @@ const Assistant = () => {
     handleVoiceMode
   );
   
-  useMessageTracking(messages, mode);
-
   return (
     <Layout>
       <AppHeader />
@@ -58,12 +53,10 @@ const Assistant = () => {
         <AnimatePresence mode="wait">
           {mode === 'voice' ? (
             <VoiceMode
-              handleStartSession={handleStartSession}
-              handleEndSession={handleEndSession}
-              handleTextMode={handleTextMode}
-              handleSpeechResult={handleSpeechResult}
-              isPlayingResponse={isPlayingResponse}
-              isLoading={isLoading}
+              messages={messages}
+              playback={playback}
+              onSpeechResult={handleSpeechResult}
+              onTextMode={handleTextMode}
             />
           ) : (
             <TextMode
@@ -73,7 +66,7 @@ const Assistant = () => {
               showWelcome={showWelcome}
               showScrollButton={showScrollButton}
               timeGroups={TIME_GROUPS}
-              isPlayingResponse={isPlayingResponse}
+              isPlayingResponse={playback.isPlayingResponse}
               messagesEndRef={messagesEndRef}
               onDismissWelcome={handleDismissWelcome}
               onScrollToBottom={scrollToBottom}

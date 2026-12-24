@@ -38,10 +38,6 @@ export const useUIState = () => {
     console.log("Starting voice session...");
   };
   
-  const handleEndSession = () => {
-    console.log("Ending voice session...");
-  };
-  
   const handleTextMode = () => {
     console.log("Switching to text mode");
     setMode('text');
@@ -60,7 +56,6 @@ export const useUIState = () => {
     showScrollButton,
     messagesEndRef,
     handleStartSession,
-    handleEndSession,
     handleTextMode,
     handleVoiceMode,
     handleDismissWelcome,

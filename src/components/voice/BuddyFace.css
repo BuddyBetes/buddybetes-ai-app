@@ -1,0 +1,80 @@
+/* `--level` (0 to 1) follows the user's voice. BuddyFace.tsx updates it. */
+.buddy-face {
+  --level: 0;
+  overflow: visible;
+}
+
+.buddy-face g,
+.buddy-face circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.buddy-face__body {
+  fill: #208687;
+  transition: fill 200ms ease-out;
+}
+
+.buddy-face__ring {
+  fill: #208687;
+  opacity: 0.14;
+  transform: scale(calc(0.9 + var(--level) * 0.4));
+}
+
+.buddy-face__eye {
+  fill: #208687;
+  transition: transform 200ms ease-out, fill 200ms ease-out;
+  animation: buddy-blink 5s infinite;
+}
+
+.buddy-face[data-mood='hearing'] .buddy-face__eye {
+  animation: none;
+  transform: scale(1.15);
+}
+
+.buddy-face[data-mood='connecting'] .buddy-face__eyes,
+.buddy-face[data-mood='thinking'] .buddy-face__eyes {
+  transform: translateY(-34px);
+  animation: buddy-look 1.8s ease-in-out infinite alternate;
+}
+
+.buddy-face[data-mood='speaking'] .buddy-face__eye {
+  animation: buddy-talk 640ms ease-in-out infinite alternate;
+}
+
+.buddy-face[data-mood='muted'] .buddy-face__body,
+.buddy-face[data-mood='muted'] .buddy-face__eye {
+  fill: #6b7280;
+}
+
+.buddy-face[data-mood='muted'] .buddy-face__eye {
+  animation: none;
+  transform: scaleY(0.14);
+}
+
+@keyframes buddy-blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.1); }
+}
+
+@keyframes buddy-look {
+  from { transform: translate(-24px, -34px); }
+  to { transform: translate(24px, -34px); }
+}
+
+@keyframes buddy-talk {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buddy-face .buddy-face__eye,
+  .buddy-face .buddy-face__eyes {
+    animation: none !important;
+    transition: none;
+  }
+
+  .buddy-face__ring {
+    transform: scale(1);
+  }
+}

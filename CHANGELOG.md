@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Voice assistant is now hands-free: it answers when you pause, keeps listening, and stops when you talk over it
+- Newsletter checkbox hidden during onboarding
+
 ### Added
 - Initial application setup with Supabase authentication
 - Sign-in and sign-up functionality

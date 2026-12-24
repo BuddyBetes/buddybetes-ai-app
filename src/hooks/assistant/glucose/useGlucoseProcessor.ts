@@ -5,6 +5,9 @@ import { useLogContext } from '@/context/LogContext';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 
+/** 'not-a-log' means the message was read fine but had nothing to log. */
+export type LogIntentResult = 'logged' | 'not-a-log' | 'failed';
+
 export const useGlucoseProcessor = (
   setMessages: React.Dispatch<React.SetStateAction<any[]>>,
   playResponseAudio: ((text: string) => Promise<void>) | undefined,
@@ -16,7 +19,7 @@ export const useGlucoseProcessor = (
   const pendingLogRef = useRef<any>(null);
 
   // Process voice input for glucose logging
-  const processGlucoseLogIntent = async (text: string): Promise<boolean> => {
+  const processGlucoseLogIntent = async (text: string): Promise<LogIntentResult> => {
     console.log("Processing voice input with AI parsing...");
     
     try {
@@ -26,7 +29,7 @@ export const useGlucoseProcessor = (
       
       if (parsedData.error) {
         console.error("Error from parsing service:", parsedData.error);
-        return false;
+        return 'failed';
       }
       
       // Handle food logging
@@ -74,7 +77,7 @@ export const useGlucoseProcessor = (
           await playResponseAudio(confirmationMessage);
         }
         
-        return true;
+        return 'logged';
       }
       
       // Handle glucose logging
@@ -116,10 +119,11 @@ export const useGlucoseProcessor = (
             await playResponseAudio(timeQuestion);
           }
           
-          return true;
+          return 'logged';
         }
         
-        return await createGlucoseLog(parsedData, text);
+        await createGlucoseLog(parsedData, text);
+        return 'logged';
       } else if (askForTime && pendingLogRef.current) {
         // Process time response for pending log
         setAskForTime(false);
@@ -167,17 +171,18 @@ export const useGlucoseProcessor = (
           await playResponseAudio(confirmationMessage);
         }
         
-        return true;
+        return 'logged';
       }
     } catch (error) {
       console.error("Error processing voice input:", error);
+      return 'failed';
     }
     
-    return false;
+    return 'not-a-log';
   };
 
   // Create glucose log from extracted information
-  const createGlucoseLog = async (parsedData: any, text: string): Promise<boolean> => {
+  const createGlucoseLog = async (parsedData: any, text: string): Promise<void> => {
     const newLog = {
       timestamp: new Date(),
       glucoseLevel: parsedData.glucoseLevel,
@@ -220,8 +225,6 @@ export const useGlucoseProcessor = (
     if (mode === 'voice' && playResponseAudio) {
       await playResponseAudio(confirmationMessage);
     }
-    
-    return true;
   }
 
   return {

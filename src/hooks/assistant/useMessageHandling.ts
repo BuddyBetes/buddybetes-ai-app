@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Message } from '@/types';
 import { useMessagePersistence } from './useMessagePersistence';
 import { useAssistantResponse } from './useAssistantResponse';
@@ -13,6 +13,7 @@ export const useMessageHandling = (
 ) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const isBusyRef = useRef(false);
   const [input, setInput] = useState('');
   const [isInitialized, setIsInitialized] = useState(false);
   
@@ -98,18 +99,29 @@ export const useMessageHandling = (
     }
   }, [user, conversationId, isInitialized]);
   
-  const handleUserMessage = async (message: string) => {
-    if (!message.trim() || isLoading) return;
-    
+  const handleUserMessage = async (message: string, skipLogParsing = false) => {
+    if (!message.trim() || isBusyRef.current) return;
+    isBusyRef.current = true;
+    try {
+      await processUserMessage(message, skipLogParsing);
+    } finally {
+      isBusyRef.current = false;
+    }
+  };
+  
+  const processUserMessage = async (message: string, skipLogParsing: boolean) => {
     console.log("🔄 Processing user message:", message);
     console.log(`🎙️ Current mode: ${currentMode || 'text'}`);
     
-    const audio = new Audio('/message-sent.mp3');
-    audio.volume = 0.2;
-    audio.play().catch(e => console.log('Audio play error:', e));
+    // In voice mode the open mic would pick this sound up
+    if (currentMode !== 'voice') {
+      const audio = new Audio('/message-sent.mp3');
+      audio.volume = 0.2;
+      audio.play().catch(e => console.log('Audio play error:', e));
+    }
     
     // Try to process as a glucose log first
-    const isGlucoseLog = await processGlucoseLog(
+    const isGlucoseLog = !skipLogParsing && await processGlucoseLog(
       message, 
       setMessages, 
       playResponseAudio, 
@@ -166,7 +178,7 @@ export const useMessageHandling = (
     handleUserMessage(input);
   };
   
-  const handleSpeechResult = async (text: string) => {
+  const handleSpeechResult = async (text: string, skipLogParsing = false) => {
     console.log("💬 Speech result received:", text);
     if (!text.trim()) {
       console.log("⚠️ Empty speech result, ignoring");
@@ -174,7 +186,7 @@ export const useMessageHandling = (
     }
     
     console.log("🔄 Processing speech result as user message");
-    await handleUserMessage(text);
+    await handleUserMessage(text, skipLogParsing);
   };
   
   return {

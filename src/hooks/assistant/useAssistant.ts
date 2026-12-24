@@ -13,7 +13,6 @@ export const useAssistant = () => {
     showScrollButton,
     messagesEndRef,
     handleStartSession,
-    handleEndSession,
     handleTextMode,
     handleVoiceMode,
     handleDismissWelcome,
@@ -21,7 +20,7 @@ export const useAssistant = () => {
     setShowScrollButton
   } = useUIState();
 
-  const { isPlayingResponse, playResponseAudio } = useSpeechSynthesis();
+  const { playResponseAudio, ...playback } = useSpeechSynthesis();
   
   const {
     messages,
@@ -45,11 +44,12 @@ export const useAssistant = () => {
   // Custom speech result handler that first checks for glucose logging intents
   const handleSpeechResult = async (text: string) => {
     // First check if this is a glucose logging intent
-    const isGlucoseLog = await processGlucoseLogIntent(text);
+    const result = await processGlucoseLogIntent(text);
     
-    // If it's not a glucose log, handle it with the regular flow
-    if (!isGlucoseLog) {
-      await originalHandleSpeechResult(text);
+    // If it's not a glucose log, handle it with the regular flow,
+    // which only needs to look for a log again if the first try failed
+    if (result !== 'logged') {
+      await originalHandleSpeechResult(text, result === 'not-a-log');
     }
   };
 
@@ -96,10 +96,9 @@ export const useAssistant = () => {
     isLoading,
     showWelcome,
     showScrollButton,
-    isPlayingResponse,
+    playback,
     messagesEndRef,
     handleStartSession,
-    handleEndSession,
     handleTextMode,
     handleVoiceMode,
     handleInputChange,

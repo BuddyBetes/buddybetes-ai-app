@@ -55,7 +55,7 @@ src/
 │   ├── admin/                # AdminLayout, AdminSidebar, EventForm, DiscountCodeForm, …
 │   ├── analytics/            # MetricCard, DailyActiveUsersChart, DailyMetricsSection, …
 │   ├── assistant/            # TextMode, VoiceMode, MessageList, MessageInput
-│   ├── voice/                # recorder, player, pulse animation, status buttons
+│   ├── voice/                # BuddyFace (animated logo), VoiceTranscript
 │   ├── auth/                 # sign-in form, password reset flow pieces
 │   ├── onboarding/           # multi-step onboarding UI
 │   ├── dashboard/            # stats, chart section, insights, announcements carousel
@@ -67,7 +67,7 @@ src/
 ├── context/                  # React contexts (see §5)
 ├── hooks/                    # data + UI hooks (see §6)
 ├── services/                 # speech, metrics, voice parsing service layers
-├── utils/                    # glucoseUtils, voiceParser, foodDetection, speechProcessing
+├── utils/                    # glucoseUtils, voiceParser, foodDetection
 ├── integrations/supabase/    # generated client + generated Database types
 ├── pages/                    # route components
 │   ├── auth/    SignIn, SignUp, ResetPassword, EmailConfirmed
@@ -142,7 +142,8 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 | `useLogUtils` / `useLogFilters` | derived stats and list filtering |
 | `useGlucoseInsights` | calls `glucose-insights` edge function |
 | `useAssistant` + `hooks/assistant/*` | assistant orchestration (UI state, message handling, persistence, speech synthesis, glucose-log intent parsing) |
-| `useAudioCapture`, `useVoiceProcessor`, `useVoiceButtonState` | voice recording pipeline |
+| `useVoiceConversation` | hands-free voice session: open mic, turn detection, cutting in, mute, auto-stop |
+| `useSpeechSynthesis` | spoken replies; `playResponseAudio` resolves when the reply ends or is interrupted |
 | `useImageAnalysis` | food photo + glucometer OCR calls |
 | `useNotifications` | `user_notifications` CRUD, realtime subscription, glucose-pattern alerts |
 | `useAdminStatus` | checks admin role via `verify-admin` |
@@ -155,7 +156,7 @@ Protected routes add `GlucoseUnitProvider` and `SubscriptionProvider`.
 
 **Logging a reading** — `pages/AddLog.tsx` → `components/LogForm.tsx` (fields in `components/form/*`) → `useLogAPI.addLog` → `glucose_logs`. Photo path: `components/glucose/GlucometerScanModal` → `glucometer-ocr` edge function → prefilled value. Voice path: `services/voiceParsingService` → `parse-voice-input`.
 
-**Assistant** — `pages/Assistant.tsx` → `useAssistant`. Text mode and voice mode share message state. Messages persist to `assistant_conversations` / `assistant_messages`. Speech in: `speech-to-text`. Speech out: `text-to-speech` (returns base64 audio **plus a `mimeType`** — always use the returned MIME type, never assume MP3). Glucose-logging intents are detected before falling through to `glucose-assistant`.
+**Assistant** — `pages/Assistant.tsx` → `useAssistant`. Text mode and voice mode share message state. Messages persist to `assistant_conversations` / `assistant_messages`. Speech in: `speech-to-text`. Speech out: `text-to-speech` (returns base64 audio **plus a `mimeType`** — always use the returned MIME type, never assume MP3). Voice is hands-free: `public/voice-capture-worklet.js` streams mic samples to `services/speech/speechDetector.ts`, which ends the user's turn after a 1 second pause. Timing and loudness limits are constants at the top of that file. Glucose-logging intents are detected before falling through to `glucose-assistant`.
 
 **Food analysis** — `components/food/CameraModal` → `analyze-food-image` → `FoodAnalysisResult` → optionally attached to a log.
 
