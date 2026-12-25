@@ -16,7 +16,7 @@ export function analyzeMealImpact(mealsWithGlucose: GlucoseLog[]) {
     return acc;
   }, { carbs: 0, sweets: 0 });
 
-  return `${highGlucoseMeals.length}/${mealsWithGlucose.length} meals caused glucose >140mg/dL. Carb-heavy meals: ${mealTypes.carbs}, Sweet foods: ${mealTypes.sweets}`;
+  return `${highGlucoseMeals.length}/${mealsWithGlucose.length} meals were logged with glucose >140mg/dL. Carb-heavy meals: ${mealTypes.carbs}, Sweet foods: ${mealTypes.sweets}`;
 }
 
 export function analyzeExerciseImpact(logs: GlucoseLog[]) {
@@ -32,7 +32,7 @@ export function analyzeExerciseImpact(logs: GlucoseLog[]) {
   if (exerciseLogs.length === 0) return "No exercise data logged";
   
   const avgGlucoseAfterExercise = exerciseLogs.reduce((sum, log) => sum + log.glucoseLevel, 0) / exerciseLogs.length;
-  return `${exerciseLogs.length} exercise entries logged. Average glucose after exercise: ${Math.round(avgGlucoseAfterExercise)}mg/dL`;
+  return `${exerciseLogs.length} exercise entries logged. Average glucose logged with exercise: ${Math.round(avgGlucoseAfterExercise)}mg/dL`;
 }
 
 export function analyzeTimePatterns(logs: GlucoseLog[]) {

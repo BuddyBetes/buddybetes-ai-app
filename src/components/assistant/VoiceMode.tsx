@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Keyboard, Mic, MicOff, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AIDisclaimer from '@/components/AIDisclaimer';
 import BuddyFace from '@/components/voice/BuddyFace';
 import VoiceTranscript from '@/components/voice/VoiceTranscript';
 import { useSpeechSynthesis } from '@/hooks/assistant/useSpeechSynthesis';
@@ -74,7 +75,7 @@ const VoiceMode: React.FC<VoiceModeProps> = ({ messages, playback, onSpeechResul
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="flex h-[calc(100dvh-6rem-var(--safe-area-top))] min-h-[26rem] w-full flex-col items-center"
+      className="flex h-[calc(100dvh-6rem-var(--safe-area-top))] min-h-[31rem] w-full flex-col items-center"
     >
       {hasConversation && <VoiceTranscript messages={conversation} />}
 
@@ -142,10 +143,12 @@ const VoiceMode: React.FC<VoiceModeProps> = ({ messages, playback, onSpeechResul
             Type instead
           </Button>
           <p className="text-center text-sm text-gray-600">
-            Your mic stays on until you tap End. BuddyBetes is an AI and can make mistakes.
+            Your mic stays on until you tap End.
           </p>
         </div>
       )}
+
+      <AIDisclaimer className="max-w-md px-4 pb-2 text-center text-xs" />
     </motion.div>
   );
 };

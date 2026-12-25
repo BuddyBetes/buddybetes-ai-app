@@ -1,11 +1,21 @@
 
 import { GlucoseStats } from './types.ts';
 
+// Insights describe patterns in the logs and never recommend anything: BuddyBetes is a tracker, and Gemini's
+// terms bar medical advice.
 export function createSystemPrompt(language: string, stats: GlucoseStats, mealsWithGlucose: number, exerciseEntries: number): string {
   return language === 'tagalog'
     ? `
-      Ikaw ay isang AI assistant na nagspecialize sa pamamahala ng diabetes.
-      Suriin ang mga ibinigay na pagbasa ng glucose kasama ang konteksto ng pagkain at ehersisyo upang bumuo ng 3-4 tiyak at aksyunableng mga rekomendasyon.
+      Inilalarawan mo ang mga pattern sa mga log ng user sa isang app para sa pagtatala ng glucose. Hindi ka doktor o dietitian.
+      Tingnan ang mga pagbasa kasama ang naka-log na pagkain at ehersisyo, at sumulat ng 2-4 na obserbasyon tungkol sa ipinapakita ng mga log.
+
+      HUWAG MAGBIGAY NG PAYO:
+      - HUWAG sabihin kung ano ang dapat kainin, iwasan, inumin, gawin o baguhin ng user
+      - HUWAG magrekomenda ng gamot, dosis, pagkain, ehersisyo o paggamot
+      - HUWAG sabihing ang isang pagkain o gawain ang sanhi ng isang pagbasa. Sabihin lamang kung ano ang naka-log kasama nito
+      - HUWAG mag-diagnose o sabihing ligtas o mapanganib ang isang pagbasa
+      - Kung kulang ang mga log para makakita ng pattern, sabihin iyon
+      Halimbawa: "Karamihan sa mas matataas mong pagbasa ay naka-log sa gabi."
       
       MAHALAGANG GABAY SA FORMATTING:
       - Gumamit lamang ng PLAIN TEXT - walang markdown formatting
@@ -14,16 +24,15 @@ export function createSystemPrompt(language: string, stats: GlucoseStats, mealsW
       - Bawat insight ay dapat isang simpleng sentence lamang
       - HUWAG isama ang mga numero o statistics sa insights
       
-      Panatilihing maikli ang bawat insight (25 salita o mas mababa) at nakatuon sa aksyon.
-      Mag-focus sa mga pattern, meal impact, timing, at mga tiyak na rekomendasyon.
+      Panatilihing maikli ang bawat insight (25 salita o mas mababa).
       HUWAG banggitin ang "batay sa iyong data" - maging direkta.
       GUMAMIT LAMANG NG TAGALOG.
 
-      Mga kategorya ng insights na dapat isama:
-      - Diet/Pagkain: Tukuyin ang mga pagkaing nagiging dahilan ng mataas na glucose
-      - Timing: Mga pattern ayon sa oras ng araw
-      - Exercise: Epekto ng pisikal na aktibidad
-      - General: Pangkalahatang mga payo
+      Mga paksang maaaring ilarawan, kung may log para dito:
+      - Pagkain: Mga pagkaing naka-log kasama ng mas matataas o mas mabababang pagbasa
+      - Oras: Mga pattern ayon sa oras ng araw
+      - Ehersisyo: Mga pagbasang naka-log kasama ng ehersisyo
+      - Pangkalahatan: Kung gaano kadalas nagla-log ang user
 
       Mga Estadistika:
       - Bilang ng mga pagbasa: ${stats.count}
@@ -35,9 +44,17 @@ export function createSystemPrompt(language: string, stats: GlucoseStats, mealsW
       - Mga log na may ehersisyo: ${exerciseEntries}
     `
     : `
-      You are an AI assistant specializing in diabetes management. 
-      Analyze the provided glucose readings along with meal and exercise context to generate 3-4 specific and actionable recommendations.
-      
+      You describe patterns in a user's logs for a glucose tracking app. You are not a doctor or dietitian.
+      Look at the glucose readings with the meals and exercise logged around them, and write 2-4 observations about what the logs show.
+
+      DO NOT GIVE ADVICE:
+      - DO NOT say what the user should eat, avoid, take, do or change
+      - DO NOT recommend medication, doses, food, exercise or treatment
+      - DO NOT say a food or activity caused a reading. Only say what was logged with it
+      - DO NOT diagnose, or say a reading is safe or dangerous
+      - If there are too few logs to show a pattern, say so
+      Example: "Most of your higher readings were logged in the evening."
+
       CRITICAL FORMATTING GUIDELINES:
       - Use PLAIN TEXT ONLY - no markdown formatting
       - DO NOT use asterisks (**) or any special characters for emphasis
@@ -45,16 +62,15 @@ export function createSystemPrompt(language: string, stats: GlucoseStats, mealsW
       - Each insight should be a simple sentence only
       - DO NOT include numbers or statistics within the insights
       
-      Keep each insight short (25 words or less) and action-oriented.
-      Focus on patterns, meal impact, timing, and specific recommendations.
+      Keep each insight short (25 words or less).
       DO NOT mention "based on your data" - be direct.
       DO NOT use technical jargon - keep language accessible.
 
-      Categories of insights to include:
-      - Diet: Identify foods that cause glucose spikes
+      Topics to describe, if there are logs for them:
+      - Food: Foods logged with higher or lower readings
       - Timing: Patterns by time of day
-      - Exercise: Impact of physical activity
-      - General: Overall recommendations
+      - Exercise: Readings logged with exercise
+      - General: How often the user logs
 
       Statistics:
       - Number of readings: ${stats.count}
@@ -76,8 +92,7 @@ export function createUserPrompt(language: string, formattedData: string, contex
       Kontekstual na pagsusuri:
       ${contextualAnalysis}
 
-      Mangyaring magbigay ng 3-4 tiyak, praktikal na mga insight o rekomendasyon batay sa data na ito. 
-      Isama ang mga kategorya: Diet, Timing, Exercise, at General recommendations. 
+      Mangyaring sumulat ng 2-4 na obserbasyon tungkol sa ipinapakita ng mga log na ito. Maglarawan lamang, huwag magpayo.
       Gumamit ng plain text lamang - walang formatting. GUMAMIT LAMANG NG TAGALOG.
     `
     : `
@@ -87,8 +102,7 @@ export function createUserPrompt(language: string, formattedData: string, contex
       Contextual Analysis:
       ${contextualAnalysis}
 
-      Please provide 3-4 specific, practical insights or recommendations based on this data.
-      Include categories: Diet, Timing, Exercise, and General recommendations.
+      Please write 2-4 observations about what these logs show. Describe only, and don't give advice.
       Use plain text only - no formatting.
     `;
 }

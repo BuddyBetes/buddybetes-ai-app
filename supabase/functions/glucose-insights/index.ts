@@ -34,11 +34,11 @@ serve(async (req) => {
           insights: language === 'tagalog' 
             ? [
                 "Hindi sapat ang datos ng glucose upang makabuo ng mga insight. Mangyaring mag-log ng mas maraming pagbasa.",
-                "Ang regular na pag-track ng glucose ay tumutulong na matukoy ang mga pattern. Subukang mag-log pagkatapos kumain at mag-ehersisyo."
+                "Kapag may pagkain at ehersisyo ang mga log mo, mas maraming pattern ang maipapakita rito."
               ]
             : [
                 "Not enough glucose data to generate insights. Please log more readings.",
-                "Regular glucose tracking helps identify patterns. Try logging after meals and exercise."
+                "Logs with meals and exercise give this page more patterns to show."
               ]
         }),
         { 
@@ -76,8 +76,8 @@ serve(async (req) => {
     }).join('\n');
 
     const contextualAnalysis = `
-    Meal Impact Analysis: ${mealAnalysis}
-    Exercise Impact: ${exerciseAnalysis}  
+    Meals: ${mealAnalysis}
+    Exercise: ${exerciseAnalysis}  
     Time Patterns: ${timePatterns}
     `;
 

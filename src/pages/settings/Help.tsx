@@ -29,7 +29,7 @@ const Help = () => {
     },
     {
       question: "How does the AI assistant work?",
-      answer: "The AI assistant uses natural language processing to understand your questions and voice commands. It can help you log readings, find patterns, and offer insights based on your data."
+      answer: "The AI assistant uses natural language processing to understand your questions and voice commands. It can help you log readings and find patterns in your logs. It doesn't give medical advice."
     },
     {
       question: "Is my data secure?",

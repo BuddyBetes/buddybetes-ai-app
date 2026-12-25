@@ -68,6 +68,8 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | `speech-to-text` | `{ audio, language?, mimeType? }` (JSON base64 or multipart) | `{ text }` | voice recorder |
 | `text-to-speech` | `{ text, voice? }` | `{ audioContent, mimeType }` — WAV, **consume the returned mimeType** | `useSpeechSynthesis`, `components/voice/AudioPlayer` |
 
+`glucose-assistant` and `glucose-insights` describe logs and share general facts. Their instructions rule out advice on food, medication or treatment, because Gemini's terms bar medical advice, so keep that in both languages.
+
 `glucose-assistant` also enriches answers with FatSecret nutrition lookups (`FATSECRET_API_KEY`) and produces Tagalog output via a second Gemini pass when `language = 'tagalog'`. Logs without a reading are listed as meals and left out of the stats. Don't `console.log` messages or logs here, since they are health data.
 
 ### Sign-in

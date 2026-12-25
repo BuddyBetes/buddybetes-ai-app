@@ -1,6 +1,7 @@
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AIDisclaimer from '@/components/AIDisclaimer';
 
 interface InsightsSectionProps {
   insights: string[];
@@ -50,10 +51,7 @@ const InsightsSection: React.FC<InsightsSectionProps> = ({
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-sm text-gray-600">
-          Written by AI from your logs, and it can be wrong. Talk to your care team before changing
-          your treatment.
-        </p>
+        <AIDisclaimer className="mt-1" />
       </>
     ) : (
       <p className="mt-2 text-[15px] text-gray-600">

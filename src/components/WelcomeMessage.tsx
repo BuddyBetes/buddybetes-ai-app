@@ -23,7 +23,7 @@ const WelcomeMessage: React.FC<WelcomeMessageProps> = ({ onDismiss }) => {
         <div className="flex-1">
           <h3 className="font-semibold text-buddy-700">Welcome to your Glucose Buddy Assistant!</h3>
           <p className="text-sm text-gray-600 mt-1">
-            I can help you understand your glucose readings, suggest meal options, and provide health tips based on your data.
+            I can describe your recent readings, look up nutrition facts and explain diabetes terms.
             Try asking me a question or use the suggestion chips below.
           </p>
         </div>

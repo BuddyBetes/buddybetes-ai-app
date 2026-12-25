@@ -10,10 +10,10 @@ interface SuggestionChipsProps {
 const suggestions = [
   "Analyze my glucose trends",
   "How's my glucose today?",
-  "What should I eat for lunch?",
+  "Carbs in white rice?",
   "Effect of exercise on blood sugar?",
-  "Why is my glucose high at night?",
-  "Tips for lower glucose",
+  "When was my highest reading?",
+  "What does A1C mean?",
   "Explain my pattern",
 ];
 

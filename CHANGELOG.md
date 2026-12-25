@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - Log reminders: push notifications at times you choose, set in Settings. On iPhone and iPad the app has to be on the home screen first
 
 ### Changed
+- The assistant and AI insights describe your logs and share general facts. They no longer suggest what to eat or change, and send those questions to your doctor or dietitian
+- The chat, voice mode and AI insights say that AI can make mistakes and doesn't give medical advice
 - Logs made with the assistant use the time you mention, like "at 8am" or "last night", and the reply says which time was used
 - Voice assistant is now hands-free: it answers when you pause, keeps listening, and stops when you talk over it
 - Assistant replies start sooner: your message shows at once, greetings and plain questions skip the check for a glucose or meal log, and saving runs in the background

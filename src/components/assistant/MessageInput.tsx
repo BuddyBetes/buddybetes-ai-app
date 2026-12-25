@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Send, Mic, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import AIDisclaimer from '../AIDisclaimer';
 import SuggestionChips from '../SuggestionChips';
 
 interface MessageInputProps {
@@ -93,6 +94,8 @@ const MessageInput: React.FC<MessageInputProps> = ({
           ) : null
         )}
       </div>
+
+      <AIDisclaimer className="mt-2 text-center text-xs" />
     </div>
   );
 };
