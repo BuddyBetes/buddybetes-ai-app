@@ -43,6 +43,7 @@ All notable changes to this project will be documented in this file.
 - Questions about a number, like "is 120 okay?", go to the assistant and are not logged
 - The assistant no longer sees meal-only logs as "undefined mg/dL" or counts them as 0 in trends
 - `glucose-assistant` no longer writes messages and glucose history to the function logs
+- The seven AI functions only answer signed-in users. Before, anyone with a function's address could use up the Gemini quota
 - Logs are grouped by the local day instead of the UTC day
 - Glucose filters no longer let through logs without a reading, and the end date of a custom range is included
 - Editing a log no longer adds "Before meal" on its own, and clearing a field now saves

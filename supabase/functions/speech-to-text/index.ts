@@ -7,6 +7,7 @@ import {
   bytesToBase64,
   describeGeminiError,
 } from "../_shared/gemini.ts";
+import { rejectSignedOut } from "../_shared/auth.ts";
 
 // CORS headers for cross-origin requests
 const corsHeaders = {
@@ -350,6 +351,9 @@ serve(async (req) => {
   }
 
   try {
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     console.log("📩 Received request to speech-to-text function");
     const contentType = req.headers.get('content-type') || '';
     console.log("📥 Received Content-Type:", contentType);

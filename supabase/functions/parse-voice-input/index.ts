@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { geminiChat } from "../_shared/gemini.ts";
+import { rejectSignedOut } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -56,6 +57,9 @@ serve(async (req) => {
   }
 
   try {
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     const { message, localTime } = await req.json();
 
     if (!message || typeof message !== 'string') {

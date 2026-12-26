@@ -19,12 +19,15 @@ supabase/
 └── functions/
     ├── _shared/
     │   ├── gemini.ts               # single AI helper for all functions
+    │   ├── auth.ts                 # sign-in check for the AI functions
     │   └── email-templates/        # base-template, components, styles, buddybetes-promo
     ├── <function-name>/index.ts    # one folder per function
     └── analyze-food-image/{services,utils}/ , glucose-insights/{analyzers,parser,prompts,stats,types}.ts
 ```
 
-`config.toml` lists functions that skip JWT verification (`verify_jwt = false`): `send-payment-receipt`, `send-payment-verified`, `invoke-payment-email`. Everything else requires an authorization header.
+`config.toml` lists functions that skip JWT verification (`verify_jwt = false`): `send-payment-receipt`, `send-payment-verified`, `invoke-payment-email`. That only applies to deploys made with the Supabase CLI. Functions deployed from the dashboard use the "Verify JWT" switch there, which was off for all seven AI functions on December 26, 2026.
+
+"Verify JWT" doesn't prove that someone is signed in, because it accepts the public anon key. Functions that need a user must check for one in their own code.
 
 ---
 
@@ -48,6 +51,7 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 
 **Rules for new AI code**
 - Import from `../_shared/gemini.ts`; never `fetch` Google directly.
+- Call `rejectSignedOut(req)` from `../_shared/auth.ts` after the `OPTIONS` check and before reading the body. Without it, anyone can use up the Gemini quota.
 - Never wrap the call in a client-side timeout/`AbortSignal.timeout` — generation can legitimately take minutes.
 - Always `await` the AI call before returning the function response.
 - Use `jsonMode: true` when you need structured output, and still guard `JSON.parse` with a fallback.
@@ -67,6 +71,8 @@ Built-in retry: 3 attempts with exponential backoff on 429 and 5xx; 4xx fails fa
 | `glucometer-ocr` | `{ image }` (base64) | numeric glucose reading from a meter photo | `components/glucose/GlucometerScanModal` |
 | `speech-to-text` | `{ audio, language?, mimeType? }` (JSON base64 or multipart) | `{ text }` | voice recorder |
 | `text-to-speech` | `{ text, voice? }` | `{ audioContent, mimeType }` — WAV, **consume the returned mimeType** | `useSpeechSynthesis`, `components/voice/AudioPlayer` |
+
+All seven need a signed-in user. `rejectSignedOut` asks Supabase Auth who the token belongs to, and the function returns 401 with `{ error }` if there is no token, the token has expired, or it is the anon key. `supabase.functions.invoke` sends the user's token on its own. The functions have no limit on calls per user.
 
 `glucose-assistant` and `glucose-insights` describe logs and share general facts. Their instructions rule out advice on food, medication or treatment, because Gemini's terms bar medical advice, so keep that in both languages.
 
@@ -219,6 +225,10 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
+    // Only for functions that need a signed-in user; import it from "../_shared/auth.ts"
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     const { foo } = await req.json();
     // work…
     return new Response(JSON.stringify({ ok: true }), {

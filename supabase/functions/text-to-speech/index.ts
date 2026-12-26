@@ -8,6 +8,7 @@ import {
   pcmToWav,
   describeGeminiError,
 } from "../_shared/gemini.ts";
+import { rejectSignedOut } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -41,6 +42,9 @@ serve(async (req) => {
   }
 
   try {
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     const { text, voice } = await req.json();
 
     if (!text) {

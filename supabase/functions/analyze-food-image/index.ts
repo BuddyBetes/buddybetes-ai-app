@@ -5,6 +5,7 @@ import { analyzeFoodImage } from "./services/foodDetection.ts";
 import { getFoodNutrition } from "./services/nutrition.ts";
 import { createDefaultFoodItem, FoodItem } from "./utils/foodUtils.ts";
 import { geminiChat } from "../_shared/gemini.ts";
+import { rejectSignedOut } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,6 +19,9 @@ serve(async (req) => {
   }
 
   try {
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     // Validate request
     if (req.method !== 'POST') {
       return new Response(

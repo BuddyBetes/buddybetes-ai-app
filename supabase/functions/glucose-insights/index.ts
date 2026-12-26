@@ -8,6 +8,7 @@ import { calculateGlucoseStats, filterGlucoseHistory } from './stats.ts';
 import { createSystemPrompt, createUserPrompt } from './prompts.ts';
 import { parseInsightsResponse } from './parser.ts';
 import { geminiChat } from '../_shared/gemini.ts';
+import { rejectSignedOut } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -21,6 +22,9 @@ serve(async (req) => {
   }
 
   try {
+    const denied = await rejectSignedOut(req);
+    if (denied) return denied;
+
     const { glucoseHistory, language = 'english', timeRange = 'all' }: InsightRequest = await req.json();
 
 
